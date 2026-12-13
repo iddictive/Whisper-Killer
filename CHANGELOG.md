@@ -7,13 +7,12 @@ All notable updates to WhisperKiller — written for the people who use it every
 ## [5.0.3] - 2026-12-13
 
 ### Added
-- **Smart caret-jump guard during live streaming**: Clicking earlier in your text or switching apps with `Cmd+Tab` pauses live typing instead of splitting words mid-sentence. In native apps, Electron (VS Code, Antigravity, Slack, Notion), and Chromium/Web apps (Chrome, ChatGPT, Codex), WhisperKiller wakes native Accessibility trees and tracks your real blinking caret — automatically resuming when you return to the end or click `⏸` in the pill.
-- **Post-delivery status pill**: After dictation finishes (`Sent`, `Inserted`, or `Copied`), the floating pill stays visible for ~3 seconds with a one-click `Copy` button (hidden when already copied) and full transcript preview on hover; hovering pauses auto-dismiss.
+- **Smart pause while you edit or switch apps**: Click earlier in your text or switch windows with `Cmd+Tab` mid-sentence — WhisperKiller pauses live typing instead of splitting your words, and resumes smoothly when you come back (or click `⏸` in the pill). Works across native Mac apps, browsers, VS Code, Slack, ChatGPT, and more.
+- **Quick status pill after dictation**: After your text is sent, inserted, or copied, the floating pill stays up for a few seconds with a one-click **Copy** button and full text preview on hover — and stays open while your cursor is over it.
 
 ### Changed
-- **Cleaner floating pill**: Moved the streaming lightning toggle to the right of the timer right before the close button, with flicker-free `⚡ ↔ ⏸` transitions.
-- **More responsive live waveform**: Removed the half-second right-edge lag, adapted gain automatically for calm speech from a distance, eliminated false `Low` warnings, and added per-bar red clipping indicators strictly for real microphone overload.
-- **Smoother Dev workflow**: Launching the Dev build automatically closes any running production instance so hotkeys never collide.
+- **Cleaner floating pill**: Moved the live-streaming toggle next to the close button with smooth, flicker-free transitions.
+- **More responsive live waveform**: Instant reaction with no trailing lag, clearer movement when speaking calmly from a distance, fewer false "Low" warnings, and red peak bars only when your microphone actually clips.
 
 ---
 
