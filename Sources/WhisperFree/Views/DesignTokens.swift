@@ -5,7 +5,7 @@ enum SW {
     static let accent = Color.accentColor
     static let accentBlue = Color.accentColor
     static let accentIndigo = Color.accentColor
-    static let success = Color.accentColor
+    static let success = Color.green
     static let warning = Color.orange
     static let danger = Color.red
 
@@ -66,10 +66,25 @@ struct SWCard: ViewModifier {
 struct SWInteractiveHover: ViewModifier {
     var isActive: Bool = true
     var isPressed: Bool = false
+    @State private var isHovered = false
 
     func body(content: Content) -> some View {
         content
-            .opacity(isPressed ? 0.75 : 1.0)
+            .overlay(
+                RoundedRectangle(cornerRadius: SW.radiusSmall, style: .continuous)
+                    .fill(Color.primary.opacity(isActive && isHovered && !isPressed ? 0.035 : 0))
+                    .allowsHitTesting(false)
+            )
+            .opacity(isPressed ? 0.78 : 1.0)
+            .onHover { hovering in
+                guard isActive else {
+                    isHovered = false
+                    return
+                }
+                withAnimation(.easeOut(duration: 0.12)) {
+                    isHovered = hovering
+                }
+            }
     }
 }
 

@@ -36,7 +36,7 @@ private struct RecordingProcessingJob {
 @MainActor
 final class AppState: ObservableObject {
     static let shared = AppState()
-    static let liveTranslatorFeatureAvailable = true
+    static let liveTranslatorFeatureAvailable = false
     // MARK: - Published State
     @Published var state: AppRecordingState = .idle
     @Published var processingStage: ProcessingStage = .none
@@ -111,7 +111,8 @@ final class AppState: ObservableObject {
                     && QwenASRTranscriber.isRuntimeInstalled
                     && modelManager.isQwenModelDownloaded(settings.qwenASRModel)
             case .local:
-                return modelManager.isModelDownloaded(settings.localModelSize)
+                return LocalWhisper.findWhisperBinary() != nil
+                    && modelManager.isModelDownloaded(settings.localModelSize)
             case .cloud:
                 return false
             }
@@ -443,6 +444,19 @@ final class AppState: ObservableObject {
         aiChatAttachmentError = nil
         saveSettings()
         Storage.shared.saveAIChatConversations(aiChatConversations)
+    }
+
+    func deleteAIChatConversation(_ id: UUID) {
+        aiChatConversations.removeAll { $0.id == id }
+        if settings.selectedAIChatConversationID == id {
+            settings.selectedAIChatConversationID = aiChatConversations.first?.id
+        }
+        if aiChatConversations.isEmpty {
+            _ = ensureSelectedAIChatConversation()
+        } else {
+            saveSettings()
+            Storage.shared.saveAIChatConversations(aiChatConversations)
+        }
     }
 
     func refreshAIChatModelsIfNeeded(force: Bool = false) {
@@ -844,7 +858,7 @@ final class AppState: ObservableObject {
 
     private func setupHotkey() {
         guard !isRecordingHotkey else { return }
-        // Main Dictation Hotkey
+        // Main Dictation Hotkey — never intercept Tab or other system keys while held
         hotkeyManager.config = settings.hotkeyConfig
         hotkeyManager.start(
             promptUser: false, // Don't prompt automatically on launch, user triggers via Settings
@@ -865,7 +879,7 @@ final class AppState: ObservableObject {
         }
     }
 
-    func requestAccessibilityPermission() {
+    func requestAccessibilityPermission(openSettingsDirectly: Bool = false) {
         // First check silently — if already trusted, just update state
         if hotkeyManager.isTrusted {
             self.isHotkeyTrusted = true
@@ -881,18 +895,25 @@ final class AppState: ObservableObject {
             AppDelegate.shared?.hideAccessibilityDragHelper()
             reloadHotkeyManager()
         } else {
+            if openSettingsDirectly,
+               let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                NSWorkspace.shared.open(url)
+            }
             AppDelegate.shared?.showAccessibilityDragHelper(afterSystemSettingsAppears: true)
         }
     }
 
     private func resetStaleAccessibilityEntries() {
-        let bundleIDs = [
+        var bundleIDs = [
             "com.whisperkiller.app",
             "com.whisperfree.app",
             "com.whisperflow.app",
             "WhisperFree",
             "WhisperFlow"
         ]
+        if let currentID = Bundle.main.bundleIdentifier, !bundleIDs.contains(currentID) {
+            bundleIDs.insert(currentID, at: 0)
+        }
 
         for bundleID in bundleIDs {
             let process = Process()
@@ -937,17 +958,18 @@ final class AppState: ObservableObject {
                 let micStatus = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
                 if self.isMicrophoneGranted != micStatus {
                     self.isMicrophoneGranted = micStatus
+                    if micStatus, let error = self.lastError,
+                       error.localizedCaseInsensitiveContains("microphone") {
+                        self.clearError()
+                    }
                 }
                 
                 let denied = AVCaptureDevice.authorizationStatus(for: .audio) == .denied
                 if self.isMicrophoneDenied != denied {
                     self.isMicrophoneDenied = denied
                     // Auto-dismiss permission error overlay when access is granted
-                    if !denied, let error = self.lastError, error.contains("Microphone access denied") {
-                        self.lastError = nil
-                        if self.state == .idle && self.backgroundProcessingCount == 0 {
-                            self.showOverlayWindow = false
-                        }
+                    if !denied, let error = self.lastError, error.localizedCaseInsensitiveContains("microphone") {
+                        self.clearError()
                     }
                 }
             }
@@ -973,6 +995,42 @@ final class AppState: ObservableObject {
         toggleLiveTranslator()
     }
 
+    /// Handles quick mode switching (Tab only) while the user holds the dictation hotkey.
+    /// Never intercepts letters or digits so normal typing can never be swallowed.
+    private nonisolated func handleKeyWhileRecordingHeld(_ keyCode: Int) -> Bool {
+        guard keyCode == 48 else { return false } // Tab only
+        Task { @MainActor [weak self] in
+            guard let self, self.state == .recording else { return }
+            self.cycleActiveTranscriptionMode()
+        }
+        return true
+    }
+
+    func cycleActiveTranscriptionMode() {
+        let enabled = settings.allModes.filter { isModeEnabled($0) }
+        guard enabled.count > 1 else { return }
+        if let currentIndex = enabled.firstIndex(where: { $0.name == settings.selectedModeName }) {
+            let next = enabled[(currentIndex + 1) % enabled.count]
+            settings.selectedModeName = next.name
+        } else {
+            settings.selectedModeName = enabled[0].name
+        }
+        saveSettings()
+    }
+
+    func selectTranscriptionMode(at index: Int) {
+        let enabled = settings.allModes.filter { isModeEnabled($0) }
+        guard index >= 0 && index < enabled.count else { return }
+        settings.selectedModeName = enabled[index].name
+        saveSettings()
+    }
+
+    /// True only when AI post-processing modes can actually run (refinement enabled AND Ollama or valid cloud key available).
+    var hasAvailableAIRefinement: Bool {
+        guard settings.enablePostProcessing else { return false }
+        return settings.postProcessingEngine == .ollama || hasUsableOpenAIAPIKey
+    }
+
     // MARK: Main App Hotkey
     private func handleKeyDown() {
         switch settings.recordingMode {
@@ -980,6 +1038,8 @@ final class AppState: ObservableObject {
             if state == .idle {
                 keyDownTime = Date()
                 startRecording()
+            } else if state == .recording, pendingStopTask != nil {
+                cancelPendingStopTask()
             }
 
         case .toggle:
@@ -1012,9 +1072,8 @@ final class AppState: ObservableObject {
         switch settings.recordingMode {
         case .hold:
             if state == .recording {
-                // If held more than 0.8s, it's a real recording. 
-                // If less, it might be a misclick or the user wants to cancel.
-                if duration > 0.8 {
+                // Allow quick 1-2 word dictations ("Yes", "Done"); only cancel accidental taps under 0.35s.
+                if duration > 0.35 {
                     scheduleStopAndTranscribe(after: postReleaseTail)
                 } else {
                     cancelRecording()
@@ -1026,11 +1085,11 @@ final class AppState: ObservableObject {
 
         case .pushToTalk:
             if state == .recording {
-                if duration >= 0.8 {
+                if duration >= 0.45 {
                     // It was a long press (PTT), stop on release
                     scheduleStopAndTranscribe(after: postReleaseTail)
                 } else {
-                    // It was a short tap (< 800ms), let it keep recording (Toggle behavior)
+                    // It was a short tap (< 450ms), let it keep recording (Toggle behavior)
                 }
             }
         }
@@ -1070,8 +1129,7 @@ final class AppState: ObservableObject {
 
         if requiresMicrophone {
             guard hotkeyManager.isTrusted else {
-                isHotkeyTrusted = false
-                AppDelegate.shared?.showAccessibilityDragHelper()
+                requestAccessibilityPermission(openSettingsDirectly: true)
                 showError("Enable Accessibility in System Settings, then start recording again.")
                 return false
             }
@@ -1085,10 +1143,13 @@ final class AppState: ObservableObject {
                 isMicrophoneDenied = false
                 AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
                     DispatchQueue.main.async {
-                        self?.isMicrophoneGranted = granted
-                        self?.isMicrophoneDenied = !granted
-                        if !granted {
-                            self?.showError("Enable Microphone in System Settings, then start recording again.")
+                        guard let self else { return }
+                        self.isMicrophoneGranted = granted
+                        self.isMicrophoneDenied = !granted
+                        if granted {
+                            self.clearError()
+                        } else {
+                            self.showError("Enable Microphone in System Settings, then start recording again.")
                         }
                     }
                 }
@@ -1135,7 +1196,7 @@ final class AppState: ObservableObject {
     func startRecording() {
         guard state == .idle && !isCleaningHistoryStorage else { return }
         guard validateTranscriptionPrerequisites(requiresMicrophone: true) else {
-            resetFailedRecordingStart(keepErrorOverlay: true)
+            resetFailedRecordingStart(keepErrorOverlay: lastError != nil)
             return
         }
         cancelPendingStopTask()
@@ -1198,13 +1259,13 @@ final class AppState: ObservableObject {
             pendingKeyUpDuringRecordingStartDuration = nil
             switch settings.recordingMode {
             case .hold:
-                if duration > 0.8 {
+                if duration > 0.35 {
                     scheduleStopAndTranscribe(after: postReleaseTail)
                 } else {
                     cancelRecording()
                 }
             case .pushToTalk:
-                if duration >= 0.8 {
+                if duration >= 0.45 {
                     scheduleStopAndTranscribe(after: postReleaseTail)
                 }
             case .toggle:
@@ -1367,9 +1428,10 @@ final class AppState: ObservableObject {
             var processingErrorMessage: String?
 
             let shouldUseNativeDiarization = settings.usesNativeCloudSpeakerDiarization
+            let canRunPostProcessing = (settings.postProcessingEngine == .ollama) || hasUsableOpenAIAPIKey
             let shouldRunStandardPostProcessing = !shouldUseNativeDiarization
                 && settings.enablePostProcessing
-                && hasUsableOpenAIAPIKey
+                && canRunPostProcessing
                 && settings.selectedMode.name != "Raw"
                 && !settings.selectedMode.systemPrompt.isEmpty
 
@@ -1519,19 +1581,39 @@ final class AppState: ObservableObject {
             currentEngine = engine
             let lang = settings.language == "auto" ? nil : settings.language
             let engineType = settings.engineType
-            rawText = try await engine.transcribe(audioURL: audioURL, language: lang, timeRange: nil) { [weak self] progress, _ in
-                let stage: ProcessingStage? = engineType == .qwenASR || engineType == .parakeet
-                    ? (progress < 0.25 ? .preparing : .transcribing)
-                    : nil
-                Task { @MainActor in
-                    self?.updateActiveProcessingText(
-                        for: jobID,
-                        rawText: nil,
-                        processedText: nil,
-                        stage: stage,
-                        progress: Self.clampedProcessingProgress(progress)
-                    )
+            do {
+                rawText = try await engine.transcribe(audioURL: audioURL, language: lang, timeRange: nil) { [weak self] progress, _ in
+                    let stage: ProcessingStage? = engineType == .qwenASR || engineType == .parakeet
+                        ? (progress < 0.25 ? .preparing : .transcribing)
+                        : nil
+                    Task { @MainActor in
+                        self?.updateActiveProcessingText(
+                            for: jobID,
+                            rawText: nil,
+                            processedText: nil,
+                            stage: stage,
+                            progress: Self.clampedProcessingProgress(progress)
+                        )
+                    }
                 }
+            } catch let cloudError where engineType == .cloud && !(cloudError is CancellationError) {
+                // Runtime fallback: if Cloud fails (offline / 429 / 5xx), try a ready local engine automatically.
+                let fallbackType = TranscriptionEngineType.preferredLocalFallback { type in
+                    switch type {
+                    case .parakeet:
+                        return ParakeetTranscriber.isAppleSilicon && ParakeetModelManager.shared.isModelInstalled
+                    case .qwenASR:
+                        return QwenASRTranscriber.isAppleSilicon && QwenASRTranscriber.isRuntimeInstalled && modelManager.isQwenModelDownloaded(settings.qwenASRModel)
+                    case .local:
+                        return LocalWhisper.findWhisperBinary() != nil && modelManager.isModelDownloaded(settings.localModelSize)
+                    case .cloud:
+                        return false
+                    }
+                }
+                guard let fallbackType else { throw cloudError }
+                let fallbackEngine = TranscriptionEngineFactory.create(for: fallbackType, settings: settings)
+                currentEngine = fallbackEngine
+                rawText = try await fallbackEngine.transcribe(audioURL: audioURL, language: lang, timeRange: nil, onProgress: nil)
             }
             updateActiveProcessingText(for: jobID, rawText: rawText, processedText: nil, stage: nil, progress: 0.82)
             if currentProcessingToken == jobID {
@@ -1563,9 +1645,10 @@ final class AppState: ObservableObject {
             updateActiveProcessingText(for: jobID, rawText: nil, processedText: processedText, stage: nil)
 
             let shouldUseNativeDiarization = settings.usesNativeCloudSpeakerDiarization
+            let canRunPostProcessing = (settings.postProcessingEngine == .ollama) || hasUsableOpenAIAPIKey
             let shouldRunStandardPostProcessing = !shouldUseNativeDiarization
                 && settings.enablePostProcessing
-                && hasUsableOpenAIAPIKey
+                && canRunPostProcessing
                 && settings.selectedMode.name != "Raw"
                 && !settings.selectedMode.systemPrompt.isEmpty
 

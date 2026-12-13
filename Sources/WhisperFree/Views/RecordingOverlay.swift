@@ -40,6 +40,7 @@ struct RecordingOverlayContent: View {
     
     @State private var pulse = false
     @State private var reservesBackgroundProcessingSlot = false
+    @State private var pushedPointerCursor = false
 
     var body: some View {
         OverlayCapsuleLayout(size: geometry.size, reduceMotion: reduceMotion, onNaturalSize: { size, reduced in
@@ -86,26 +87,32 @@ struct RecordingOverlayContent: View {
             .opacity(appState.state == .processing || appState.state == .typing || appState.backgroundProcessingCount > 0 ? (pulse ? 1.0 : 0.3) : 1.0)
 
             if appState.state == .recording {
-                WaveformView(levels: recorder.audioLevels)
-                    .overlay {
-                        if recorder.isTooQuiet {
-                            recordingQualityBadge("speaker.slash.fill", L.tr("Low", "Тихо"))
-                        } else if recorder.isTooNoisy {
-                            recordingQualityBadge("waveform.badge.exclamationmark", L.tr("Noise", "Шум"))
+                HStack(spacing: 10) {
+                    WaveformView(levels: recorder.audioLevels)
+                        .overlay {
+                            if recorder.isTooQuiet {
+                                recordingQualityBadge("speaker.slash.fill", L.tr("Low", "Тихо"))
+                            } else if recorder.isTooNoisy {
+                                recordingQualityBadge("waveform.badge.exclamationmark", L.tr("Noise", "Шум"))
+                            }
                         }
+
+                    if appState.hasAvailableAIRefinement {
+                        modeSwitchPill
                     }
 
-                if appState.backgroundProcessingCount > 0 || reservesBackgroundProcessingSlot {
-                    backgroundProcessingPill
-                        .opacity(appState.backgroundProcessingCount > 0 ? 1 : 0)
-                        .accessibilityHidden(appState.backgroundProcessingCount == 0)
-                }
+                    if appState.backgroundProcessingCount > 0 || reservesBackgroundProcessingSlot {
+                        backgroundProcessingPill
+                            .opacity(appState.backgroundProcessingCount > 0 ? 1 : 0)
+                            .accessibilityHidden(appState.backgroundProcessingCount == 0)
+                    }
 
-                Text(formatDuration(recorder.recordingDuration))
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white)
-                
-                cancelButton
+                    Text(formatDuration(recorder.recordingDuration))
+                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.white)
+                    
+                    cancelButton
+                }
             } else if appState.state == .processing || appState.state == .typing || appState.backgroundProcessingCount > 0 {
                 Text(primaryStatusText)
                     .font(.system(size: 13, weight: .bold))
@@ -121,6 +128,7 @@ struct RecordingOverlayContent: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 380, alignment: .leading)
+                    .help(statusText)
             }
             
             if let _ = appState.lastError {
@@ -262,6 +270,35 @@ struct RecordingOverlayContent: View {
         .animation(.easeOut(duration: 0.24), value: appState.processingProgress)
     }
 
+    private var modeSwitchPill: some View {
+        let mode = appState.isModeEnabled(appState.settings.selectedMode)
+            ? appState.settings.selectedMode
+            : .raw
+        return Button {
+            appState.cycleActiveTranscriptionMode()
+        } label: {
+            Text(mode.localizedName)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+                .lineLimit(1)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(.white.opacity(0.12)))
+        }
+        .buttonStyle(.swPlainInteractive)
+        .help(L.tr("Click or press Tab while holding hotkey to switch mode", "Нажмите или жмите Tab при удержании хоткея для смены режима"))
+    }
+
+    private func setPointerCursor(_ hovering: Bool) {
+        if hovering && !pushedPointerCursor {
+            NSCursor.pointingHand.push()
+            pushedPointerCursor = true
+        } else if !hovering && pushedPointerCursor {
+            NSCursor.pop()
+            pushedPointerCursor = false
+        }
+    }
+
     private var cancelButton: some View {
         Button {
             appState.cancelRecording()
@@ -274,13 +311,8 @@ struct RecordingOverlayContent: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.swPlainInteractive)
-        .onHover { hovering in
-            if hovering {
-                NSCursor.pointingHand.push()
-            } else {
-                NSCursor.pop()
-            }
-        }
+        .onHover { setPointerCursor($0) }
+        .onDisappear { setPointerCursor(false) }
     }
 
     private var processingCancelButton: some View {
@@ -295,13 +327,8 @@ struct RecordingOverlayContent: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.swPlainInteractive)
-        .onHover { hovering in
-            if hovering {
-                NSCursor.pointingHand.push()
-            } else {
-                NSCursor.pop()
-            }
-        }
+        .onHover { setPointerCursor($0) }
+        .onDisappear { setPointerCursor(false) }
     }
 
     private func formatDuration(_ duration: TimeInterval) -> String {

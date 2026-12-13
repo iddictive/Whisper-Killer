@@ -80,6 +80,8 @@ struct TranscriptionEnginePicker: View {
         }
         .buttonStyle(.swPlainInteractive)
         .disabled(!isSelectable(type))
+        .opacity(isSelectable(type) ? 1.0 : 0.45)
+        .help(isSelectable(type) ? type.localizedTitle : L.tr("Requires Apple Silicon", "Требуется Apple Silicon"))
     }
 
     private func setupOption(_ type: TranscriptionEngineType) -> some View {
@@ -114,6 +116,8 @@ struct TranscriptionEnginePicker: View {
         }
         .buttonStyle(.swPlainInteractive)
         .disabled(!isSelectable(type))
+        .opacity(isSelectable(type) ? 1.0 : 0.45)
+        .help(isSelectable(type) ? type.localizedTitle : L.tr("Requires Apple Silicon", "Требуется Apple Silicon"))
     }
 
     private func select(_ type: TranscriptionEngineType) {

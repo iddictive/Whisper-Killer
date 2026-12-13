@@ -16,11 +16,43 @@ final class PostProcessor {
     }
 
     func process(text: String, mode: TranscriptionMode) async throws -> ProcessedResult {
-        let engine = PostProcessingEngine.openai
-        let apiKey = settings.normalizedAPIKey
-        
-        guard !apiKey.isEmpty else { throw TranscriptionError.noAPIKey }
+        let engine = settings.postProcessingEngine
         guard !text.isEmpty else { return ProcessedResult(text: text, promptTokens: 0, completionTokens: 0, engine: engine) }
+
+        if engine == .ollama {
+            let localModel = settings.liveTranslatorLocalModel.trimmingCharacters(in: .whitespacesAndNewlines)
+            let resolvedModel = localModel.isEmpty ? LocalTranslationEngine.defaultModel : localModel
+            let chunks = splitTextForProcessing(text)
+            guard chunks.count > 1 else {
+                let processed = try await localEngine.chat(
+                    systemPrompt: mode.systemPrompt,
+                    userText: text,
+                    model: resolvedModel,
+                    temperature: 0.3
+                )
+                return ProcessedResult(text: processed, promptTokens: 0, completionTokens: 0, engine: .ollama)
+            }
+
+            var processedChunks: [String] = []
+            for (index, chunk) in chunks.enumerated() {
+                let processed = try await localEngine.chat(
+                    systemPrompt: mode.systemPrompt,
+                    userText: "Chunk \(index + 1) of \(chunks.count):\n\n\(chunk)",
+                    model: resolvedModel,
+                    temperature: 0.3
+                )
+                processedChunks.append(processed)
+            }
+            return ProcessedResult(
+                text: processedChunks.joined(separator: "\n\n"),
+                promptTokens: 0,
+                completionTokens: 0,
+                engine: .ollama
+            )
+        }
+
+        let apiKey = settings.normalizedAPIKey
+        guard !apiKey.isEmpty else { throw TranscriptionError.noAPIKey }
 
         let chunks = splitTextForProcessing(text)
         guard chunks.count > 1 else {
