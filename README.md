@@ -21,6 +21,8 @@
 
 WhisperKiller turns a global shortcut into speech-to-text. Choose local transcription with Whisper, Qwen3-ASR, or Parakeet, or connect a cloud provider with your API key. Drop in audio or video files, clean up the results, and revisit them in searchable history.
 
+> **Source & Releases note:** The public source tree in this repository covers up to **v4.1**. Starting with **v5.0**, active development moved to a private repository, while free macOS `.dmg` builds and automatic updates continue to publish right here in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
+
 <p align="center">
   <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller recording controls, file transcription, AI chat, and recording overlay" width="1040"></a>
 </p>

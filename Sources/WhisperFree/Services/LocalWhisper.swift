@@ -182,6 +182,7 @@ final class LocalWhisper: TranscriptionEngine, @unchecked Sendable {
             }
 
             process.terminationHandler = { [weak self] p in
+                timer.cancel()
                 self?.currentProcess = nil
                 
                 // Drain any remaining data and stop handlers
@@ -212,6 +213,7 @@ final class LocalWhisper: TranscriptionEngine, @unchecked Sendable {
                 // Immediately report small progress to show "Initializing" state
                 onProgress?(0.12, nil)
             } catch {
+                timer.cancel()
                 continuation.resume(throwing: TranscriptionError.transcriptionFailed(error.localizedDescription))
             }
         }
@@ -450,7 +452,17 @@ final class LocalWhisper: TranscriptionEngine, @unchecked Sendable {
         return line.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    private static let argumentsCacheLock = NSLock()
+    private static var cachedWhisperArguments: [String: Set<String>] = [:]
+
     private static func supportedWhisperArguments(for binary: String) -> Set<String> {
+        argumentsCacheLock.lock()
+        if let cached = cachedWhisperArguments[binary] {
+            argumentsCacheLock.unlock()
+            return cached
+        }
+        argumentsCacheLock.unlock()
+
         let process = Process()
         process.executableURL = URL(fileURLWithPath: binary)
         process.arguments = ["--help"]
@@ -473,7 +485,13 @@ final class LocalWhisper: TranscriptionEngine, @unchecked Sendable {
         let regex = try? NSRegularExpression(pattern: #"--[A-Za-z0-9][A-Za-z0-9-]*"#)
         let range = NSRange(helpText.startIndex..<helpText.endIndex, in: helpText)
         let matches = regex?.matches(in: helpText, options: [], range: range) ?? []
-        return Set(matches.compactMap { Range($0.range, in: helpText).map { String(helpText[$0]) } })
+        let parsed = Set(matches.compactMap { Range($0.range, in: helpText).map { String(helpText[$0]) } })
+        if !parsed.isEmpty {
+            argumentsCacheLock.lock()
+            cachedWhisperArguments[binary] = parsed
+            argumentsCacheLock.unlock()
+        }
+        return parsed
     }
 
     private func extractProgress(from line: String) -> Float? {

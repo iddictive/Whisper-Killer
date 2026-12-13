@@ -246,8 +246,23 @@ struct SettingsView: View {
                 Button {
                     AppDelegate.shared?.showMainMenu()
                 } label: {
-                    Label(L.tr("Menu", "Меню"), systemImage: "line.3.horizontal")
-                        .font(SW.compactFont)
+                    HStack(spacing: 5) {
+                        Image(systemName: "line.3.horizontal")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(L.tr("Menu", "Меню"))
+                            .font(SW.compactFont.weight(.medium))
+                    }
+                    .foregroundStyle(SW.primaryText)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(SW.rowBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: SW.radiusSmall, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: SW.radiusSmall, style: .continuous)
+                            .strokeBorder(SW.border, lineWidth: 0.75)
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: SW.radiusSmall, style: .continuous))
+                    .swInteractiveHover()
                 }
                 .buttonStyle(.swPlainInteractive)
                 .help(L.tr("Open Main Menu", "Открыть основное меню"))
@@ -499,13 +514,10 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 16) {
 
             VStack(alignment: .leading, spacing: 12) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(RecordingMode.allCases, id: \.self) { mode in
-                            recordingModeCard(mode)
-                        }
+                HStack(spacing: 10) {
+                    ForEach(RecordingMode.allCases, id: \.self) { mode in
+                        recordingModeCard(mode)
                     }
-                    .padding(.horizontal, 1)
                 }
 
                 Text(appState.settings.recordingMode.localizedDescription(hotkey: recordingHotkeyText))
@@ -538,12 +550,14 @@ struct SettingsView: View {
                 Toggle(L.tr("Auto-type into active app", "Автопечать в активное приложение"), isOn: $appState.settings.autoTypeResult)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
+                    .onChange(of: appState.settings.autoTypeResult) { _, _ in appState.saveSettings() }
 
                 Divider().padding(.horizontal)
 
                 Toggle(L.tr("Auto-Enter automatically", "Автоматически нажимать Enter"), isOn: $appState.settings.experimentalAutoEnter)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
+                    .onChange(of: appState.settings.experimentalAutoEnter) { _, _ in appState.saveSettings() }
 
                 Divider().padding(.horizontal)
 
@@ -555,6 +569,7 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.menu)
                     .labelsHidden()
+                    .onChange(of: appState.settings.insertionMethod) { _, _ in appState.saveSettings() }
 
                     Text(appState.settings.insertionMethod.localizedDescription)
                         .font(.system(size: 10))
@@ -568,6 +583,7 @@ struct SettingsView: View {
                 Toggle(L.tr("Show floating recording pill", "Показывать плавающий индикатор записи"), isOn: $appState.settings.showOverlay)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
+                    .onChange(of: appState.settings.showOverlay) { _, _ in appState.saveSettings() }
             }
             .background(Color.primary.opacity(0.03))
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -767,7 +783,7 @@ struct SettingsView: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(width: 164, height: 74, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
             .padding(10)
             .background(selected ? SW.accent.opacity(0.10) : Color.primary.opacity(0.035))
             .foregroundStyle(selected ? SW.accent : .primary)
@@ -1289,7 +1305,9 @@ struct SettingsView: View {
                             onDelete: mode.isBuiltIn ? nil : {
                                 appState.settings.customModes.removeAll { $0.id == mode.id }
                                 if appState.settings.selectedModeName == mode.name {
-                                    appState.settings.selectedModeName = TranscriptionMode.dictation.name
+                                    appState.settings.selectedModeName = appState.settings.validatedModeName(
+                                        currentName: appState.settings.engineType == .local ? TranscriptionMode.raw.name : TranscriptionMode.dictation.name
+                                    )
                                 }
                                 if editingModeID == mode.id {
                                     resetModeEditor()
@@ -1860,54 +1878,134 @@ struct CloudAPISettingsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Picker(L.tr("Provider", "Провайдер"), selection: $settings.cloudProvider) {
-                ForEach(CloudProvider.allCases, id: \.self) { provider in
-                    Text(provider.rawValue).tag(provider)
-                }
-            }
-            .pickerStyle(.menu)
-            .onChange(of: settings.cloudProvider) { _, _ in onChanged() }
-
-            if settings.cloudProvider == .custom {
-                TextField(L.tr("API base URL", "Базовый URL API"), text: $settings.customCloudBaseURL,
-                          prompt: Text("https://provider.example/v1"))
-                    .textFieldStyle(.roundedBorder)
-                    .onChange(of: settings.customCloudBaseURL) { _, _ in onChanged() }
-            }
-
-            Text(L.tr("API Key", "API-ключ"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            HStack(spacing: 10) {
-                MaskedAPIKeyField(
-                    apiKey: $settings.cloudAPIKey,
-                    presentation: .roundedBorder,
-                    onChanged: onChanged
-                )
-
-                Button(action: onValidate) {
-                    Group {
-                        if isValidating {
-                            ProgressView()
-                                .controlSize(.small)
-                        } else {
-                            Text(L.tr("Check connection", "Проверить связь"))
+            // Provider quick-switcher row
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(L.tr("Provider", "Провайдер"))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if let url = settings.cloudProvider.apiKeysPageURL {
+                        Link(destination: url) {
+                            HStack(spacing: 3) {
+                                Text(L.tr("Get API key", "Получить ключ"))
+                                Image(systemName: "arrow.up.right")
+                                    .font(.system(size: 9, weight: .semibold))
+                            }
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(SW.accent)
                         }
                     }
-                    .frame(minWidth: 120)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(isValidating)
+
+                HStack(spacing: 4) {
+                    ForEach(CloudProvider.allCases, id: \.self) { provider in
+                        let isSelected = settings.cloudProvider == provider
+                        let hasKey = settings.hasStoredAPIKey(for: provider)
+
+                        Button {
+                            selectProvider(provider)
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(provider.localizedTitle)
+                                    .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                if hasKey {
+                                    Circle()
+                                        .fill(SW.success)
+                                        .frame(width: 5, height: 5)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 6)
+                            .foregroundStyle(isSelected ? SW.primaryText : SW.secondaryText)
+                            .background(
+                                RoundedRectangle(cornerRadius: SW.radiusSmall, style: .continuous)
+                                    .fill(isSelected ? Color(nsColor: .controlBackgroundColor).opacity(0.95) : Color.clear)
+                            )
+                            .swInteractiveHover(isActive: !isSelected)
+                        }
+                        .buttonStyle(.swPlainInteractive)
+                    }
+                }
+                .padding(3)
+                .background(Color.primary.opacity(0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
 
-            if let statusText {
-                HStack(spacing: 6) {
-                    Image(systemName: validationIcon)
-                    Text(statusText)
+            if settings.cloudProvider == .custom {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(L.tr("API base URL", "Базовый URL API"))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+
+                    TextField(
+                        "",
+                        text: $settings.customCloudBaseURL,
+                        prompt: Text("https://provider.example/v1")
+                    )
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(size: 12))
+                    .onChange(of: settings.customCloudBaseURL) { _, _ in onChanged() }
                 }
-                .font(.caption)
-                .foregroundStyle(statusColor)
+            }
+
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(L.tr("API Key", "API-ключ"))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if let statusText {
+                        HStack(spacing: 4) {
+                            Image(systemName: validationIcon)
+                                .font(.system(size: 10))
+                            Text(statusText)
+                                .font(.system(size: 11, weight: .medium))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(statusColor)
+                    }
+                }
+
+                HStack(spacing: 8) {
+                    MaskedAPIKeyField(
+                        apiKey: $settings.cloudAPIKey,
+                        presentation: .roundedBorder,
+                        onChanged: onChanged
+                    )
+
+                    Button(action: onValidate) {
+                        Group {
+                            if isValidating {
+                                ProgressView()
+                                    .controlSize(.small)
+                            } else {
+                                Text(L.tr("Check", "Проверить"))
+                                    .font(.system(size: 12, weight: .medium))
+                            }
+                        }
+                        .frame(minWidth: 84)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .disabled(isValidating || settings.normalizedAPIKey.isEmpty)
+                }
+            }
+
+            if !settings.cloudProvider.supportsAudioTranscriptions && settings.engineType == .cloud {
+                HStack(spacing: 6) {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 11))
+                    Text(L.tr(
+                        "\(settings.cloudProvider.localizedTitle) is for AI Refinement & Chat. Use OpenAI, Groq, Mistral, or a local engine for speech transcription.",
+                        "\(settings.cloudProvider.localizedTitle) подходит для AI-обработки и чата. Для транскрибации речи выберите OpenAI, Groq, Mistral или локальный движок."
+                    ))
+                    .font(.system(size: 11))
+                }
+                .foregroundStyle(.secondary)
             }
 
             if let diagnosticText {
@@ -1919,8 +2017,27 @@ struct CloudAPISettingsCard: View {
                     .background(Color.primary.opacity(0.04))
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
-
         }
+        .padding(12)
+        .background(Color.primary.opacity(0.03))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(SW.border.opacity(0.75), lineWidth: 0.75)
+        )
+    }
+
+    private func selectProvider(_ provider: CloudProvider) {
+        guard settings.cloudProvider != provider else { return }
+        settings.cloudProvider = provider
+        if !provider.defaultTranscriptionModel.isEmpty {
+            settings.cloudTranscriptionModel = CloudTranscriptionModel(rawValue: provider.defaultTranscriptionModel)
+        }
+        if !provider.defaultTextModel.isEmpty {
+            settings.postProcessingModel = provider.defaultTextModel
+            settings.selectedAIChatModel = provider.defaultTextModel
+        }
+        onChanged()
     }
 
     private var validationIcon: String {

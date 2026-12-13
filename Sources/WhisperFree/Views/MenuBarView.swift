@@ -3,6 +3,9 @@ import SwiftUI
 struct MenuBarView: View {
     @EnvironmentObject var appState: AppState
     @ObservedObject private var dependencyInstaller = DependencyInstaller.shared
+    @State private var modeRailContainerWidth: CGFloat = 0
+    @State private var modeRailContentMinX: CGFloat = 0
+    @State private var modeRailContentMaxX: CGFloat = 0
 
     private let popoverMinWidth: CGFloat = 420
     private let popoverIdealWidth: CGFloat = 450
@@ -24,7 +27,7 @@ struct MenuBarView: View {
             alignment: .top
         )
         .fixedSize(horizontal: false, vertical: true)
-        .background(VisualEffectView(material: .hudWindow, blendingMode: .withinWindow).ignoresSafeArea())
+        .background(VisualEffectView(material: .sidebar, blendingMode: .behindWindow).ignoresSafeArea())
     }
 
     private var mainContent: some View {
@@ -35,17 +38,19 @@ struct MenuBarView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
 
-            Divider()
+            if appState.hasAvailableAIRefinement {
+                Divider()
 
-            modeToolbar
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                modeToolbar
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+            }
 
             // ─── Last Transcription ─────────────
             if let lastText = appState.lastTranscription {
                 Divider()
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(L.tr("LAST TRANSCRIPTION", "ПОСЛЕДНЯЯ ТРАНСКРИПЦИЯ"))
+                    Text(L.tr("Last transcription", "Последняя транскрипция"))
                         .font(SW.labelFont)
                         .foregroundStyle(.secondary)
 
@@ -178,19 +183,6 @@ struct MenuBarView: View {
                 menuButton(icon: "bubble.left.and.text.bubble.right", title: "AI Chat") {
                     AppDelegate.shared?.showAIChat()
                 }
-
-                if AppState.liveTranslatorFeatureAvailable && appState.settings.liveTranslatorEnabled {
-                    Divider()
-                    menuButton(icon: "captions.bubble", title: appState.showLiveTranslatorOverlay ? L.tr("Stop Live Translator", "Остановить Live Translator") : L.tr("Start Live Translator", "Запустить Live Translator")) {
-                        appState.toggleLiveTranslator()
-                    }
-                }
-
-                if AppState.liveTranslatorFeatureAvailable && appState.settings.liveTranslatorEnabled {
-                    menuButton(icon: "mic.badge.plus", title: appState.showLiveTranslatorOverlay ? L.tr("Stop Mic -> Russian", "Остановить микрофон -> русский") : L.tr("Start Mic -> Russian", "Запустить микрофон -> русский")) {
-                        appState.toggleRussianMicrophoneTranslator()
-                    }
-                }
             }
 
             Divider()
@@ -319,6 +311,8 @@ struct MenuBarView: View {
         let activeModeName = appState.isModeEnabled(appState.settings.selectedMode)
             ? appState.settings.selectedModeName
             : TranscriptionMode.raw.name
+        let fadeLeading = modeRailContentMinX < -2
+        let fadeTrailing = modeRailContainerWidth > 0 && modeRailContentMaxX > modeRailContainerWidth + 2
 
         return HStack(spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -354,8 +348,39 @@ struct MenuBarView: View {
                         .help(modeHelpText(for: mode, isEnabled: isEnabled))
                     }
                 }
+                .background(
+                    GeometryReader { geo in
+                        let frame = geo.frame(in: .named("modeRail"))
+                        Color.clear
+                            .preference(key: ModeRailBoundsPreferenceKey.self, value: CGRect(x: frame.minX, y: 0, width: frame.width, height: 1))
+                    }
+                )
+            }
+            .coordinateSpace(name: "modeRail")
+            .background(
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { modeRailContainerWidth = geo.size.width }
+                        .onChange(of: geo.size.width) { _, w in modeRailContainerWidth = w }
+                }
+            )
+            .onPreferenceChange(ModeRailBoundsPreferenceKey.self) { rect in
+                modeRailContentMinX = rect.minX
+                modeRailContentMaxX = rect.maxX
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: fadeLeading ? .clear : .black, location: 0.0),
+                        .init(color: .black, location: fadeLeading ? 0.04 : 0.0),
+                        .init(color: .black, location: fadeTrailing ? 0.93 : 1.0),
+                        .init(color: fadeTrailing ? .clear : .black, location: 1.0)
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
 
         }
     }
@@ -474,7 +499,7 @@ struct MenuBarView: View {
             HStack(spacing: 5) {
                 Image(systemName: appState.settings.enableSpeakerDiarization ? "person.2.wave.2.fill" : "person.2.wave.2")
                     .font(.system(size: 10, weight: .semibold))
-                Text(appState.settings.enableSpeakerDiarization ? "Diar On" : "Diar")
+                Text(appState.settings.enableSpeakerDiarization ? L.tr("Diar On", "Спикеры") : L.tr("Diar", "Спикеры"))
                     .font(.system(size: 10, weight: .semibold))
                     .lineLimit(1)
             }
@@ -500,7 +525,7 @@ struct MenuBarView: View {
             HStack(spacing: 5) {
                 Image(systemName: appState.state == .recording ? "stop.fill" : appState.state == .starting ? "hourglass" : "mic.fill")
                     .font(.system(size: 10))
-                Text(appState.state == .recording ? L.tr("Stop", "Стоп") : appState.state == .starting ? "..." : L.tr("Rec", "Rec"))
+                Text(appState.state == .recording ? L.tr("Stop", "Стоп") : appState.state == .starting ? "..." : L.tr("Rec", "Запись"))
                     .font(.system(size: 10, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
@@ -521,12 +546,12 @@ struct MenuBarView: View {
 
     private var liveTranslatorButton: some View {
         Button {
-            appState.toggleRussianMicrophoneTranslator()
+            appState.toggleLiveTranslator()
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: appState.showLiveTranslatorOverlay ? "stop.circle.fill" : "captions.bubble.fill")
                     .font(.system(size: 10))
-                Text(appState.showLiveTranslatorOverlay ? L.tr("Stop RU", "Стоп") : L.tr("Mic -> RU", "RU"))
+                Text(appState.showLiveTranslatorOverlay ? L.tr("Stop", "Стоп") : L.tr("Live", "Перевод"))
                     .font(.system(size: 10, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.82)
@@ -564,6 +589,15 @@ struct MenuBarView: View {
     }
 
     private var isMissingWhisperCppError: Bool {
-        appState.lastError?.localizedCaseInsensitiveContains("whisper-cpp not found") == true
+        guard let err = appState.lastError else { return false }
+        return err.localizedCaseInsensitiveContains("whisper-cpp not found")
+            || err.localizedCaseInsensitiveContains("whisper.cpp not found")
+    }
+}
+
+private struct ModeRailBoundsPreferenceKey: PreferenceKey {
+    static var defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        value = nextValue()
     }
 }

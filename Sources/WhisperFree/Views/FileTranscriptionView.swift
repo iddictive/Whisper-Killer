@@ -150,7 +150,6 @@ struct FileTranscriptionView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
-        .background(SW.windowBackground.opacity(0.45))
     }
 
     private var modeMenu: some View {
@@ -159,6 +158,7 @@ struct FileTranscriptionView: View {
                 let isEnabled = appState.settings.isModeEnabled(mode)
                 Button {
                     appState.settings.selectedModeName = mode.name
+                    appState.saveSettings()
                 } label: {
                     HStack {
                         Text(mode.localizedName)
@@ -195,6 +195,7 @@ struct FileTranscriptionView: View {
             ForEach(AppSettings.supportedLanguages, id: \.code) { lang in
                 Button {
                     appState.settings.language = lang.code
+                    appState.saveSettings()
                 } label: {
                     Text(L.languageName(code: lang.code, fallback: lang.name))
                 }
@@ -965,7 +966,7 @@ struct QueueCardView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "square.and.arrow.down")
                             .font(.system(size: 10))
-                        Text(L.tr("Save as MD", "Save as MD"))
+                        Text(L.tr("Save as MD", "Сохранить как MD"))
                             .font(.system(size: 11, weight: .bold))
                             .lineLimit(1)
                     }
@@ -1012,14 +1013,14 @@ struct QueueCardView: View {
                 .buttonStyle(.swPlainInteractive)
                 .disabled(!canStart)
 
-                Button(action: onCancel) {
+                Button(action: onRemove) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary.opacity(0.6))
                         .padding(4)
                 }
                 .buttonStyle(.swPlainInteractive)
-                .help(L.tr("Cancel", "Отменить"))
+                .help(L.tr("Remove from queue", "Удалить из очереди"))
             }
         } else {
             Button(action: onCancel) {

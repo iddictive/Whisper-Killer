@@ -423,7 +423,10 @@ enum LiveTranslationEngine: String, Codable, CaseIterable {
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let rawValue = try container.decode(String.self)
-        self = rawValue == Self.local.rawValue ? .local : .cloud
+        switch rawValue {
+        case Self.local.rawValue: self = .local
+        default: self = .cloud
+        }
     }
 }
 
@@ -624,14 +627,30 @@ enum ParakeetModel: String, Codable, CaseIterable, Sendable {
     case ultra = "Ultra"
     case v3 = "TDT v3"
 
-    var title: String { "Parakeet \(rawValue)" }
+    var title: String {
+        "Parakeet \(rawValue)"
+    }
+
     var modelID: String {
-        self == .ultra ? "FluidInference/parakeet-ultra-coreml" : "FluidInference/parakeet-tdt-0.6b-v3-coreml"
+        switch self {
+        case .ultra: return "FluidInference/parakeet-ultra-coreml"
+        case .v3: return "FluidInference/parakeet-tdt-0.6b-v3-coreml"
+        }
     }
+
     var directoryName: String {
-        self == .ultra ? "parakeet-ultra" : "parakeet-tdt-0.6b-v3"
+        switch self {
+        case .ultra: return "parakeet-ultra"
+        case .v3: return "parakeet-tdt-0.6b-v3"
+        }
     }
-    var downloadSizeMB: Int { self == .ultra ? 630 : 480 }
+
+    var downloadSizeMB: Int {
+        switch self {
+        case .ultra: return 630
+        case .v3: return 480
+        }
+    }
 }
 
 // MARK: - App Settings
@@ -770,6 +789,7 @@ struct AppSettings: Codable {
     var cloudProvider: CloudProvider = .openAI
     var customCloudBaseURL: String = ""
     var customCloudAPIKey: String = ""
+    var providerAPIKeys: [String: String] = [:]
     var postProcessingModel: String = OpenAIModelCatalog.defaultTextModel
     var appPresenceMode: AppPresenceMode = .menuBarOnly
     var cloudTranscriptionModel: CloudTranscriptionModel = .gptTranscribe
@@ -828,7 +848,7 @@ struct AppSettings: Codable {
     var selectedAIChatConversationID: UUID? = nil
 
     enum CodingKeys: String, CodingKey {
-        case apiKey, cloudProvider, customCloudBaseURL, customCloudAPIKey, postProcessingModel, appPresenceMode, cloudTranscriptionModel, cloudDiarizationModel, postProcessingEngine, autoTypeResult, enableProfanityFilter, language,
+        case apiKey, cloudProvider, customCloudBaseURL, customCloudAPIKey, providerAPIKeys, postProcessingModel, appPresenceMode, cloudTranscriptionModel, cloudDiarizationModel, postProcessingEngine, autoTypeResult, enableProfanityFilter, language,
              selectedModeName, customModes, recordingMode, engineType, localModelSize, qwenASRModel, parakeetModel,
              showOverlay, setupCompleted, hotkeyConfig, insertionMethod,
              automaticallyChecksForUpdates, automaticallyDownloadsUpdates,
@@ -850,6 +870,7 @@ struct AppSettings: Codable {
         cloudProvider = try container.decodeIfPresent(CloudProvider.self, forKey: .cloudProvider) ?? .openAI
         customCloudBaseURL = try container.decodeIfPresent(String.self, forKey: .customCloudBaseURL) ?? ""
         customCloudAPIKey = try container.decodeIfPresent(String.self, forKey: .customCloudAPIKey) ?? ""
+        providerAPIKeys = try container.decodeIfPresent([String: String].self, forKey: .providerAPIKeys) ?? [:]
         postProcessingModel = try container.decodeIfPresent(String.self, forKey: .postProcessingModel) ?? OpenAIModelCatalog.defaultTextModel
         appPresenceMode = try container.decodeIfPresent(AppPresenceMode.self, forKey: .appPresenceMode) ?? .menuBarOnly
         cloudTranscriptionModel = try container.decodeIfPresent(CloudTranscriptionModel.self, forKey: .cloudTranscriptionModel) ?? .gptTranscribe
@@ -886,7 +907,7 @@ struct AppSettings: Codable {
         liveTranslatorTargetLanguage = try container.decodeIfPresent(String.self, forKey: .liveTranslatorTargetLanguage) ?? "ru"
         liveTranslatorSourceLanguage = try container.decodeIfPresent(String.self, forKey: .liveTranslatorSourceLanguage) ?? "auto"
         liveTranslatorEngine = try container.decodeIfPresent(LiveTranslationEngine.self, forKey: .liveTranslatorEngine) ?? .cloud
-        liveTranslatorLocalModel = try container.decodeIfPresent(String.self, forKey: .liveTranslatorLocalModel) ?? "qwen2.5:3b"
+        liveTranslatorLocalModel = try container.decodeIfPresent(String.self, forKey: .liveTranslatorLocalModel) ?? LocalTranslationEngine.defaultModel
         liveTranslatorInputDeviceID = try container.decodeIfPresent(String.self, forKey: .liveTranslatorInputDeviceID)
         liveTranslatorHotkeyConfig = try container.decodeIfPresent(HotkeyConfig.self, forKey: .liveTranslatorHotkeyConfig) ?? HotkeyConfig(keyCode: 17, useOption: true, useCommand: true)
         useScreenCaptureKit = try container.decodeIfPresent(Bool.self, forKey: .useScreenCaptureKit) ?? false
@@ -916,11 +937,32 @@ struct AppSettings: Codable {
     }
 
     var cloudAPIKey: String {
-        get { cloudProvider == .openAI ? apiKey : customCloudAPIKey }
-        set {
-            if cloudProvider == .openAI { apiKey = newValue }
-            else { customCloudAPIKey = newValue }
+        get { apiKey(for: cloudProvider) }
+        set { setAPIKey(newValue, for: cloudProvider) }
+    }
+
+    func apiKey(for provider: CloudProvider) -> String {
+        switch provider {
+        case .openAI: return apiKey
+        case .custom: return customCloudAPIKey
+        case .groq, .mistral, .openRouter:
+            return providerAPIKeys[provider.rawValue] ?? ""
         }
+    }
+
+    mutating func setAPIKey(_ value: String, for provider: CloudProvider) {
+        switch provider {
+        case .openAI:
+            apiKey = value
+        case .custom:
+            customCloudAPIKey = value
+        case .groq, .mistral, .openRouter:
+            providerAPIKeys[provider.rawValue] = value
+        }
+    }
+
+    func hasStoredAPIKey(for provider: CloudProvider) -> Bool {
+        !apiKey(for: provider).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var cloudAPIConfiguration: CloudAPIConfiguration {
@@ -935,12 +977,16 @@ struct AppSettings: Codable {
         !liveTranslatorLocalModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    var canUseSpeakerDiarization: Bool {
+    var canUseNativeCloudSpeakerDiarization: Bool {
         engineType == .cloud && cloudProvider == .openAI && hasOpenAIAPIKey && cloudDiarizationModel != nil
     }
 
+    var canUseSpeakerDiarization: Bool {
+        canUseNativeCloudSpeakerDiarization
+    }
+
     var usesNativeCloudSpeakerDiarization: Bool {
-        enableSpeakerDiarization && canUseSpeakerDiarization
+        enableSpeakerDiarization && canUseNativeCloudSpeakerDiarization
     }
 
     var effectiveCloudTranscriptionModel: CloudTranscriptionModel {
@@ -971,6 +1017,9 @@ struct AppSettings: Codable {
         apiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         customCloudAPIKey = customCloudAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
         customCloudBaseURL = customCloudBaseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        for (key, value) in providerAPIKeys {
+            providerAPIKeys[key] = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         postProcessingModel = postProcessingModel.trimmingCharacters(in: .whitespacesAndNewlines)
         selectedAIChatModel = selectedAIChatModel.trimmingCharacters(in: .whitespacesAndNewlines)
         cloudTranscriptionModel = CloudTranscriptionModel(rawValue: cloudTranscriptionModel.rawValue.trimmingCharacters(in: .whitespacesAndNewlines))

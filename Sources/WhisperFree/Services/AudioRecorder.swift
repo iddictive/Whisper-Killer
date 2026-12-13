@@ -17,6 +17,7 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
     private var audioEngine: AVAudioEngine?
     private var audioRecorder: AVAudioRecorder?
     private var audioFile: AVAudioFile?
+    private var pcmBufferCallback: ((AVAudioPCMBuffer) -> Void)?
     private var recordingURL: URL?
     private var timer: Timer?
     private var startTime: Date?
@@ -42,9 +43,13 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
     }
 
     @discardableResult
-    func startRecording(inputDeviceID: String? = nil) -> Bool {
+    func startRecording(
+        inputDeviceID: String? = nil,
+        onPCMBuffer: ((AVAudioPCMBuffer) -> Void)? = nil
+    ) -> Bool {
         // Stop monitor mode if active (avoid two engines on same mic)
         stopMonitoring()
+        pcmBufferCallback = onPCMBuffer
 
         updateObservableState {
             self.error = nil
@@ -61,14 +66,19 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
         
         switch status {
         case .authorized:
-            return proceedWithRecording(inputDeviceID: inputDeviceID)
+            return proceedWithRecording(inputDeviceID: inputDeviceID, requiresPCMStream: onPCMBuffer != nil)
         case .notDetermined:
-            error = "Allow microphone access, then start recording again."
+            pcmBufferCallback = nil
+            updateObservableState {
+                self.error = "Allow microphone access, then start recording again."
+            }
             return false
         case .denied, .restricted:
+            pcmBufferCallback = nil
             handlePermissionDenied()
             return false
         @unknown default:
+            pcmBufferCallback = nil
             handlePermissionDenied()
             return false
         }
@@ -81,8 +91,15 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
         }
     }
 
-    private func proceedWithRecording(inputDeviceID: String?) -> Bool {
-        proceedWithSystemAudioRecorder(inputDeviceID: inputDeviceID)
+    private func proceedWithRecording(inputDeviceID: String?, requiresPCMStream: Bool) -> Bool {
+        if requiresPCMStream || inputDeviceID != nil {
+            if proceedWithAudioEngineRecording(inputDeviceID: inputDeviceID) {
+                return true
+            }
+            // If custom device or AVAudioEngine failed, fall back cleanly to system default AVAudioRecorder.
+            pcmBufferCallback = nil
+        }
+        return proceedWithSystemAudioRecorder(inputDeviceID: inputDeviceID)
     }
 
     private func proceedWithSystemAudioRecorder(inputDeviceID: String?) -> Bool {
@@ -293,12 +310,15 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
                 return buffer
             }
 
-            if status == .haveData, let file = self.audioFile {
-                do {
-                    try file.write(from: convertedBuffer)
-                } catch {
-                    print("❌ Error writing to audio file: \(error)")
+            if status == .haveData {
+                if let file = self.audioFile {
+                    do {
+                        try file.write(from: convertedBuffer)
+                    } catch {
+                        print("❌ Error writing to audio file: \(error)")
+                    }
                 }
+                self.pcmBufferCallback?(convertedBuffer)
             } else if status == .error {
                 print("❌ Conversion error: \(conversionError?.localizedDescription ?? "Unknown")")
             }
