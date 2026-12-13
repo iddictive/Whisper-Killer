@@ -183,9 +183,9 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
             return false
         }
 
-        let inputFormat = inputNode.inputFormat(forBus: 0)
         let outputFormat = inputNode.outputFormat(forBus: 0)
-        let recordingFormat = inputFormat
+        let inputFormat = inputNode.inputFormat(forBus: 0)
+        let recordingFormat = (outputFormat.sampleRate > 0 && outputFormat.channelCount > 0) ? outputFormat : inputFormat
         print("whisper_debug: Input Node Format - Input: \(inputFormat), Output: \(outputFormat)")
 
         if recordingFormat.sampleRate == 0 || recordingFormat.channelCount == 0 {
@@ -215,7 +215,9 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
             return false
         }
 
-        guard let converter = AVAudioConverter(from: recordingFormat, to: targetFormat) else {
+        var converter: AVAudioConverter? = AVAudioConverter(from: recordingFormat, to: targetFormat)
+        var converterInputFormat: AVAudioFormat = recordingFormat
+        if converter == nil {
             print("❌ Error: Failed to create converter from \(recordingFormat) to \(targetFormat)")
             updateObservableState {
                 self.error = "Audio format mismatch: \(Int(recordingFormat.sampleRate))Hz to 16kHz"
@@ -251,7 +253,8 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
         }
 
         var framesCaptured: Int64 = 0
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
+        // Pass format: nil so CoreAudio delivers buffers in the node's live output format (avoids silent taps after device switching).
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in
             guard let self = self else { return }
 
             framesCaptured += Int64(buffer.frameLength)
@@ -261,13 +264,19 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
 
             // Calculate level for visualization
             let level = self.calculateLevel(buffer: buffer)
-            
-            // Deep diagnostics: Peak detection
-            let channelData = buffer.floatChannelData?[0]
+
+            // Peak detection across all available channels (supports multi-channel USB/audio interfaces)
             let frames = Int(buffer.frameLength)
             var maxPeak: Float = 0
-            for i in 0..<frames {
-                maxPeak = max(maxPeak, abs(channelData?[i] ?? 0))
+            if let floatChannels = buffer.floatChannelData {
+                let channelCount = Int(buffer.format.channelCount)
+                for ch in 0..<channelCount {
+                    let data = floatChannels[ch]
+                    for i in 0..<frames {
+                        let sample = abs(data[i])
+                        if sample > maxPeak { maxPeak = sample }
+                    }
+                }
             }
             self.recordingPeak = max(self.recordingPeak, maxPeak)
 
@@ -277,17 +286,17 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
                     print("whisper_debug: 🔊 SIGNAL DETECTED (via Peak)")
                 }
             }
-            
+
             DispatchQueue.main.async {
                 self.audioLevels.append(level)
                 if self.audioLevels.count > self.levelHistoryCount {
                     self.audioLevels.removeFirst()
                 }
-                
+
                 // Quality alerts logic (sliding window)
                 self.recentLevels.append(level)
                 if self.recentLevels.count > 20 { self.recentLevels.removeFirst() }
-                
+
                 if self.recentLevels.count >= 10 {
                     let avg = self.recentLevels.reduce(0, +) / Float(self.recentLevels.count)
                     self.isTooQuiet = avg < 0.02
@@ -295,22 +304,36 @@ final class AudioRecorder: ObservableObject, @unchecked Sendable {
                 }
             }
 
-            // Convert and write to file
+            // Lazily refresh converter if the live tap format differs from the initial format.
+            if buffer.format != converterInputFormat {
+                converter = AVAudioConverter(from: buffer.format, to: targetFormat)
+                converterInputFormat = buffer.format
+            }
+            guard let activeConverter = converter else { return }
+
+            let inputRate = max(buffer.format.sampleRate, 1)
             let frameCount = AVAudioFrameCount(
-                Double(buffer.frameLength) * targetFormat.sampleRate / recordingFormat.sampleRate
-            )
+                ceil(Double(buffer.frameLength) * targetFormat.sampleRate / inputRate)
+            ) + 32
             guard let convertedBuffer = AVAudioPCMBuffer(
                 pcmFormat: targetFormat,
-                frameCapacity: frameCount
+                frameCapacity: max(frameCount, 1)
             ) else { return }
 
+            activeConverter.reset()
+            var didProvideInput = false
             var conversionError: NSError?
-            let status = converter.convert(to: convertedBuffer, error: &conversionError) { _, outStatus in
+            let status = activeConverter.convert(to: convertedBuffer, error: &conversionError) { _, outStatus in
+                if didProvideInput {
+                    outStatus.pointee = .noDataNow
+                    return nil
+                }
+                didProvideInput = true
                 outStatus.pointee = .haveData
                 return buffer
             }
 
-            if status == .haveData {
+            if (status == .haveData || status == .inputRanDry) && convertedBuffer.frameLength > 0 {
                 if let file = self.audioFile {
                     do {
                         try file.write(from: convertedBuffer)
