@@ -21,7 +21,15 @@
 
 WhisperKiller turns a global shortcut into speech-to-text. Choose local transcription with Whisper, Qwen3-ASR, or Parakeet, or connect a cloud provider with your API key. Drop in audio or video files, clean up the results, and revisit them in searchable history.
 
-> **Source & Releases note:** The public source tree in this repository covers up to **v4.1**. Starting with **v5.0**, active development moved to a private repository, while free macOS `.dmg` builds and automatic updates continue to publish right here in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
+> [!NOTE]
+> **Open-source (`v4.1`) & Private Releases (`v5.0+`)**
+>
+> The full source code in this repository is open and auditable up to **v4.1**. Starting with **v5.0**, active development moved to a private repository while **free macOS `.dmg` builds and automatic in-app updates continue to ship here in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
+>
+> | Track | Source | What is included |
+> | --- | --- | --- |
+> | **v4.1 (Open Source)** | Public (`main`) | Core dictation, file/Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets (OpenAI, Groq, Mistral, OpenRouter, Custom), Ollama post-processing, AI Chat, History, redesigned onboarding |
+> | **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + pause-aligned **Streaming Dictation** with target-app focus pause/resume, rebuilt **Live Translator** (Mic + System Audio + offline **Canary ANE** + Silero Neural VAD), **Cohere 2.0 Nano**, **Custom Vocabulary**, on-device **Speaker Diarization**, and clickable **Word Timestamps + local TTS** |
 
 <p align="center">
   <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller recording controls, file transcription, AI chat, and recording overlay" width="1040"></a>
@@ -70,7 +78,9 @@ New installations default to [Parakeet Ultra](https://huggingface.co/FluidInfere
 
 The app exposes 17 selectable languages plus auto-detect: English, Russian, Spanish, French, German, Italian, Portuguese, Japanese, Korean, Chinese, Arabic, Hindi, Turkish, Polish, Dutch, Swedish, and Ukrainian.
 
-## Build From Source
+## Build From Source (v4.1 Open-Source Tree)
+
+Building from this repository compiles the open-source **v4.1** tree. For **v5.0+** features, download the latest DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
 
 ```bash
 git clone https://github.com/iddictive/Whisper-Killer.git
@@ -120,6 +130,13 @@ release. See [the release contract](docs/releases.md) for validation and retries
 ## Русский
 
 WhisperKiller — диктовка и транскрибация файлов из строки меню macOS. Нажмите **Option + Space**, чтобы превратить речь в текст, или добавьте аудио и видео в очередь транскрибации. Готовую расшифровку можно обработать, вставить в другое приложение и найти в истории.
+
+> [!NOTE]
+> **Открытая ветка (`v4.1`) и релизы (`v5.0+`)**
+>
+> Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
+>
+> В **v5.0+** дополнительно вошли: потоковая диктовка с авто-паузой при переключении окон (**Streaming Dictation**), переписанный **Live Translator** (микрофон + системный звук + офлайн-перевод **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, пользовательский словарь (**Custom Vocabulary**), бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальным озвучиванием (**TTS**).
 
 ### Установка
 
