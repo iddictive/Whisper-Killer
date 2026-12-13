@@ -471,7 +471,7 @@ struct MenuBarView: View {
                     .font(.system(size: 10, weight: .medium))
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .frame(maxWidth: 86, alignment: .leading)
+                    .frame(maxWidth: 92, alignment: .leading)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 6))
             }
@@ -482,8 +482,7 @@ struct MenuBarView: View {
             .swInteractiveHover()
         }
         .menuStyle(.borderlessButton)
-        .frame(maxWidth: 122, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
+        .fixedSize()
         .help(selectedInputDeviceName)
     }
 
