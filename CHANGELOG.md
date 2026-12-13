@@ -4,6 +4,8 @@ All notable changes to WhisperKiller are documented in this file.
 
 ## [Unreleased]
 
+## [4.1] - 2026-12-13
+
 ### Added
 - **Cloud provider presets**: Switch between OpenAI, Groq, Mistral, OpenRouter, and Custom OpenAI-compatible endpoints in one click with per-provider API key storage.
 - **Redesigned 3-step onboarding**: Compact native macOS setup wizard (`Permissions → Engine → Ready`).
@@ -15,6 +17,8 @@ All notable changes to WhisperKiller are documented in this file.
 ### Fixed
 - **Permissions, hotkeys & insertion**: Prompt Accessibility and open System Settings directly on Record click when missing, prevent recording state/overlay from hanging on first launch without permissions, run the global hotkey tap on a dedicated fail-open thread with an HID watchdog, restore the user's clipboard after paste, fix emoji/UTF-16 surrogate typing, lower accidental-tap threshold to 0.35 s, and revive `AVAudioEngine` so custom microphone selection works.
 - **Local post-processing & fallback**: Wire Ollama into dictation post-processing, add runtime local fallback on cloud failures, cache `whisper-cli --help` capabilities, and fix `LocalWhisper` timer leak.
+
+---
 
 ## [4.0.3] - 2026-10-06
 
