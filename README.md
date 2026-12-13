@@ -29,7 +29,7 @@ WhisperKiller turns a global shortcut into speech-to-text. Choose local transcri
 > | Track | Source | What is included |
 > | --- | --- | --- |
 > | **v4.1 (Open Source)** | Public (`main`) | Core dictation, file/Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets (OpenAI, Groq, Mistral, OpenRouter, Custom), Ollama post-processing, AI Chat, History, redesigned onboarding |
-> | **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + pause-aligned **Streaming Dictation** with target-app focus pause/resume, rebuilt **Live Translator** (Mic + System Audio + offline **Canary ANE** + Silero Neural VAD), **Cohere 2.0 Nano**, **Custom Vocabulary**, on-device **Speaker Diarization**, and clickable **Word Timestamps + local TTS** |
+> | **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + focus-pinned **Streaming Dictation**, rebuilt **Live Translator** (Mic + System Audio + offline **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, **Custom Vocabulary**, free on-device **Speaker Diarization**, and clickable **Word Timestamps + local TTS** |
 
 <p align="center">
   <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller recording controls, file transcription, AI chat, and recording overlay" width="1040"></a>
@@ -44,29 +44,30 @@ WhisperKiller turns a global shortcut into speech-to-text. Choose local transcri
 
 Official install/build scripts target Apple Silicon and macOS 14 or newer. Local models need an initial download; cloud features require an API key and provider usage charges may apply.
 
-## Features
+## Why WhisperKiller
 
-- Dictation from the menu bar with a global shortcut. Default: `Option + Space`.
-- Hold-to-record, toggle recording, and push-to-talk modes.
-- Audio and video file transcription through a drag-and-drop queue.
-- File range trimming before transcription.
-- Result insertion into the active app by paste, typing, or paste-and-enter.
-- Transcript cleanup modes for dictation, email, code, notes, and custom prompts.
-- Speaker diarization and summaries when an OpenAI key is available.
-- Searchable history with raw text, processed text, summaries, playback, and Finder reveal.
-- Live Translator for microphone or system audio.
-- Google Meet recording import from Drive when Google OAuth is configured.
-- AI Chat for follow-up questions about transcripts and attached context.
+- **Zero subscriptions, local-first**: Runs on Apple Silicon via Core ML, MLX, or `whisper.cpp` with no monthly fee or $250 lifetime paywall.
+- **Focus-pinned streaming dictation (`v5.0+`)**: Dictate live into the active editor; switch windows mid-thought and typing pauses automatically until you return.
+- **Google Calendar & Meet import without meeting bots**: Connect Google OAuth to browse your Google Calendar meetings, pull Meet recordings straight from Drive (or via URL), diarize speakers, summarize, and query transcripts in AI Chat—no third-party bot joining calls.
+- **Offline Live Translator (`v5.0+`)**: Translates microphone or system audio locally via Canary on the Apple Neural Engine (or Cloud / Ollama) in a draggable, resizable overlay.
+- **Multi-engine recognition & Custom Vocabulary**: Parakeet Ultra / TDT v3, Cohere 2.0 Nano (`v5.0+`), Qwen3-ASR (MLX), `whisper.cpp`, plus OpenAI / Groq / Mistral / OpenRouter / custom OpenAI-compatible endpoints.
+- **On-device speaker diarization, word timestamps & TTS (`v5.0+`)**: Local Apple Silicon speaker separation, click-a-word audio playback in History, and local text-to-speech playback.
+- **True BYOK AI modes & AI Chat**: Raw, Dictation, Email, Code, Notes, and custom prompts via your own cloud key or local Ollama; searchable transcript history, audio/video batch queue with range trimming, and custom profanity dictionaries.
+
+<p align="center">
+  <a href="assets/meet-calendar.png"><img src="assets/meet-calendar.png" alt="WhisperKiller Google Calendar and Meet recording importer" width="760"></a>
+</p>
 
 ## Engines
 
 | Engine | Use it for | Requirements |
 | --- | --- | --- |
-| Local Whisper | Offline dictation and file transcription | `brew install whisper.cpp` plus a downloaded Whisper model |
-| Qwen3-ASR MLX | Local transcription on Apple Silicon; 0.6B for speed or 1.7B for higher multilingual accuracy | App-managed Python/MLX runtime and a downloaded Qwen3-ASR model |
-| Parakeet Ultra / TDT v3 | Offline multilingual transcription through Core ML | Apple Silicon and a one-time model download (~630 / 480 MB) |
-| Cloud | Transcription, transcript refinement and AI Chat | OpenAI or an OpenAI-compatible provider with the required API endpoints |
-| Ollama follow-up | Local follow-up summaries where configured | Ollama installed locally |
+| Parakeet Ultra / TDT v3 (`Core ML`) | Fast local multilingual dictation, streaming (`v5.0+`), Custom Vocabulary (`v5.0+`) | Apple Silicon and one-time model download (~630 / 480 MB) |
+| Cohere 2.0 Nano (`Core ML`, `v5.0+`) | High-accuracy compact multilingual local transcription | Apple Silicon (~505 MB model download) |
+| Qwen3-ASR MLX | Local transcription on Apple Silicon (0.6B fast / 1.7B quality) | App-managed Python/MLX runtime and model download |
+| Local Whisper (`whisper.cpp`) | Offline dictation and file transcription | `brew install whisper.cpp` plus downloaded Whisper model |
+| Cloud BYOK | OpenAI, Groq, Mistral, OpenRouter, or custom OpenAI-compatible APIs | Your API key (supports `audio/transcriptions` and `chat/completions`) |
+| Ollama & Canary ANE | Local AI refinement/summaries (Ollama) and offline speech translation (`Canary ANE` in `v5.0+`) | Local Ollama install / Core ML download |
 
 Parakeet integration uses [FluidAudio](https://github.com/FluidInference/FluidAudio) under Apache-2.0. The downloaded [Parakeet TDT v3 Core ML model](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml) is derived from NVIDIA Parakeet and licensed under CC BY 4.0.
 
@@ -149,13 +150,13 @@ WhisperKiller — диктовка и транскрибация файлов и
 
 ### Возможности
 
-- Запись по удержанию клавиши, переключением или в режиме push-to-talk.
-- Очередь аудио и видео с выбором нужного фрагмента перед транскрибацией.
-- Вставка результата через буфер обмена, посимвольный ввод или вставку с отправкой.
-- Обработка расшифровок для писем, заметок, кода и собственных сценариев.
-- История с поиском, исходным и обработанным текстом, воспроизведением и открытием файла.
-- Разделение по спикерам и резюме с OpenAI API, перевод аудио и чат по расшифровкам.
-- Импорт записей Google Meet из Drive после настройки Google OAuth.
+- **Ноль подписок и локальный приоритет**: Parakeet Ultra / TDT v3, Cohere 2.0 Nano (`v5.0+`), Qwen3-ASR (MLX) и `whisper.cpp` на Apple Silicon.
+- **Потоковая диктовка с контролем фокуса (`v5.0+`)**: текст печатается по мере речи и автоматически встаёт на паузу, если переключиться в другое окно.
+- **Google Calendar + импорт встреч Meet без ботов**: подключаете Google-аккаунт, видите встречи в календаре прямо в приложении, в один клик скачиваете запись из Google Drive и прогоняете расшифровку с диаризацией, саммари и AI-чатом.
+- **Офлайн Live Translator (`v5.0+`)**: перевод речи с микрофона или системного звука (Canary ANE / облако / Ollama) в плавающем оверлее с изменением размера.
+- **Локальная диаризация, таймкоды и TTS (`v5.0+`)**: бесплатное разделение спикеров, перемотка аудио кликом по слову в истории и локальная озвучка текста.
+- **BYOK AI-режимы и пресеты**: OpenAI, Groq, Mistral, OpenRouter, свой endpoint или локальная Ollama; режимы для диктовки, писем, кода, заметок и собственные промпты.
+- **Очередь аудио/видео с обрезкой диапазона** и поиск по всей истории транскрибаций.
 
 ### Выбор движка
 
