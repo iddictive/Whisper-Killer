@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/banner.webp" alt="WhisperKiller" width="860">
+  <img src="assets/app-icon.png" alt="WhisperKiller" width="96" height="96">
 </p>
 
 <h1 align="center">WhisperKiller</h1>
 
-<p align="center">Dictate into your apps, transcribe recordings, and work with your transcripts on macOS.</p>
+<p align="center">Local-first dictation, file transcription, Google Meet imports, and offline live translation for macOS.</p>
 
 <p align="center">
   <a href="https://github.com/iddictive/Whisper-Killer/releases/latest">Download for macOS</a> ·
@@ -19,20 +19,20 @@
   <img alt="macOS 14 or newer" src="https://img.shields.io/badge/macOS-14%2B-333333">
 </p>
 
-WhisperKiller turns a global shortcut into speech-to-text. Choose local transcription with Whisper, Qwen3-ASR, or Parakeet, or connect a cloud provider with your API key. Drop in audio or video files, clean up the results, and revisit them in searchable history.
+WhisperKiller turns a global shortcut into speech-to-text anywhere on macOS. Run local models on Apple Silicon with Parakeet, Cohere 2.0 Nano, Qwen3-ASR, or Whisper, or bring your own API key. Manage transcripts, batch audio/video files, Google Meet recordings, AI Chat, and settings in one tabbed macOS workspace.
 
 > [!NOTE]
 > **Open-source (`v4.1`) & Private Releases (`v5.0+`)**
 >
-> The full source code in this repository is open and auditable up to **v4.1**. Starting with **v5.0**, active development moved to a private repository while **free macOS `.dmg` builds and automatic in-app updates continue to ship here in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
+> The full source code in the public repository is open and auditable up to **v4.1**. Starting with **v5.0**, active development moved to a private repository while **free macOS `.dmg` builds and automatic in-app updates continue to ship in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
 >
 > | Track | Source | What is included |
 > | --- | --- | --- |
 > | **v4.1 (Open Source)** | Public (`main`) | Core dictation, file/Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets (OpenAI, Groq, Mistral, OpenRouter, Custom), Ollama post-processing, AI Chat, History, redesigned onboarding |
-> | **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + focus-pinned **Streaming Dictation**, rebuilt **Live Translator** (Mic + System Audio + offline **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, **Custom Vocabulary**, free on-device **Speaker Diarization**, and clickable **Word Timestamps + local TTS** |
+> | **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + unified 5-tab workspace (`History`, `Files`, `Meet`, `AI Chat`, `Settings`), focus-pinned **Streaming Dictation** with selection replacement, **Live Translator** (Mic + System Audio + offline **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, **Custom Vocabulary**, on-device **Speaker Diarization**, and clickable **Word Timestamps + local TTS** |
 
 <p align="center">
-  <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller recording controls, file transcription, AI chat, and recording overlay" width="1040"></a>
+  <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller macOS menu bar popover, unified History, Files, Meet, AI Chat, and Settings workspace, floating streaming pill, and offline Live Translator" width="1040"></a>
 </p>
 
 ## Quick start
@@ -47,18 +47,23 @@ Official install/build scripts target Apple Silicon and macOS 14 or newer. Local
 ## Why WhisperKiller
 
 - **Zero subscriptions, local-first**: Runs on Apple Silicon via Core ML, MLX, or `whisper.cpp` with no monthly fee or $250 lifetime paywall.
-- **Focus-pinned streaming dictation (`v5.0+`)**: Dictate live into the active editor; switch windows mid-thought and typing pauses automatically until you return.
-- **Google Calendar & Meet import without meeting bots**: Connect Google OAuth to browse your Google Calendar meetings, pull Meet recordings straight from Drive (or via URL), diarize speakers, summarize, and query transcripts in AI Chat—no third-party bot joining calls.
+- **Focus-pinned streaming & selection replace (`v5.0+`)**: Dictate live into native, browser, or Electron editors with automatic pause on window switch, click-to-retarget mid-recording, Auto-Enter, and voice replacement of highlighted text.
+- **One unified macOS workspace (`v5.0+`)**: Switch cleanly between **History**, **Files**, **Meet**, **AI Chat**, and **Settings** (`⌘1`–`⌘5`) without juggling windows or interrupting active queues.
+- **Google Calendar & Meet import without meeting bots**: Connect Google OAuth to browse your calendar directly in the **Meet** tab, pull recordings straight from Drive (or via URL), diarize speakers, summarize, and query transcripts in AI Chat—no third-party bot joining calls.
 - **Offline Live Translator (`v5.0+`)**: Translates microphone or system audio locally via Canary on the Apple Neural Engine (or Cloud / Ollama) in a draggable, resizable overlay.
 - **Multi-engine recognition & Custom Vocabulary**: Parakeet Ultra / TDT v3, Cohere 2.0 Nano (`v5.0+`), Qwen3-ASR (MLX), `whisper.cpp`, plus OpenAI / Groq / Mistral / OpenRouter / custom OpenAI-compatible endpoints.
 - **On-device speaker diarization, word timestamps & TTS (`v5.0+`)**: Local Apple Silicon speaker separation, click-a-word audio playback in History, and local text-to-speech playback.
 - **True BYOK AI modes & AI Chat**: Raw, Dictation, Email, Code, Notes, and custom prompts via your own cloud key or local Ollama; searchable transcript history, audio/video batch queue with range trimming, and custom profanity dictionaries.
 
 <p align="center">
-  <a href="assets/meet-calendar.png"><img src="assets/meet-calendar.png" alt="WhisperKiller Google Calendar and Meet recording importer" width="760"></a>
+  <a href="assets/meet-calendar.webp"><img src="assets/meet-calendar.webp" alt="WhisperKiller standalone Meet Calendar tab for importing Google Meet recordings" width="820"></a>
 </p>
 
 ## Engines
+
+<p align="center">
+  <a href="assets/files-and-engines.webp"><img src="assets/files-and-engines.webp" alt="WhisperKiller Files batch transcription tab and Engine and API settings" width="1040"></a>
+</p>
 
 | Engine | Use it for | Requirements |
 | --- | --- | --- |
@@ -137,7 +142,7 @@ WhisperKiller — диктовка и транскрибация файлов и
 >
 > Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
 >
-> В **v5.0+** дополнительно вошли: потоковая диктовка с авто-паузой при переключении окон (**Streaming Dictation**), переписанный **Live Translator** (микрофон + системный звук + офлайн-перевод **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, пользовательский словарь (**Custom Vocabulary**), бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальным озвучиванием (**TTS**).
+> В **v5.0+** дополнительно вошли: единое окно с вкладками **История**, **Файлы**, **Meet**, **AI Chat** и **Настройки** (`⌘1`–`⌘5`), потоковая диктовка с контролем фокуса и заменой выделенного текста (**Streaming Dictation**), переписанный **Live Translator** (микрофон + системный звук + офлайн-перевод **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, пользовательский словарь (**Custom Vocabulary**), бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальным озвучиванием (**TTS**).
 
 ### Установка
 
