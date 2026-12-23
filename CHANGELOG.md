@@ -22,6 +22,7 @@ All notable updates to WhisperKiller — written for the people who use it every
 - **Higher-Contrast AI Chat**: AI Chat switches onto a denser, higher-contrast window surface with distinct message cards for comfortable reading while keeping the airy translucent glass on every other tab.
 
 ### Fixed
+- **Floating & Popup Window Dictation + Menu-Bar Click-Outside Dismissal**: Dictating into floating overlays, quick launchers, popovers, and browser extension popups now types directly into the focused popup instead of leaking into the active app window behind it, and clicking anywhere outside the menu-bar popover (or pressing `Escape`) dismisses it immediately even when opened in the background.
 - **No More Hanging or Duplicate macOS Permission Popups**: Eliminated duplicate `"Device Control and Data Access"` system alerts that could stack or stay hanging behind System Settings after app updates or dictations without Accessibility enabled.
 - **Zero-Freeze Shortcuts & Empty-Editor Auto-Enter**: Moved global shortcuts to native macOS Carbon hotkeys and lightweight non-blocking Accessibility checks so typing and switching apps stay instant, and fixed Auto-Enter on the very first dictation into empty rich-text chat composers.
 
