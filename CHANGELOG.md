@@ -4,6 +4,105 @@ All notable updates to WhisperKiller — written for the people who use it every
 
 ## [Unreleased]
 
+## [5.1] - 2026-12-22
+
+### Improved
+- **Significantly Higher Speech Recognition Accuracy**: Rebuilt the live audio capture and resampling pipeline for zero lost samples across continuous speech, full-volume multi-channel XLR/USB microphone input, and dramatically cleaner word recognition across fast speech, quiet endings, and mixed terminology. Trailing words now appear ~0.5s after you pause without inserting unwanted mid-sentence periods on breathing pauses.
+- **Accessibility Permission Is Now Optional**: You no longer need to grant macOS Accessibility access unless you want automatic text insertion or global shortcuts inside other apps. Dictation from the app or menu bar, audio/video file transcription, Google Meet imports, History, and one-click clipboard copy all work with Microphone access alone—without nagging system popups.
+
+### Added
+- **Built-in Russian & English Profanity Cutter (with 18+ Privacy Blur)**: Toggle the new speech profanity cutter in `Settings → Text & Profanity` behind an `18+` confirmation blur (while keeping Formatting open below), with separate one-click checkboxes for the built-in Russian and English swear dictionaries, an `(i)` format guide for custom `.txt` / `.csv` / `.json` wordlists, neural speech-model swear cleanup, automatic punctuation/capitalization repair, and zero false matches on normal words.
+- **Built-in macOS Live Translation & Steady Two-Line Subtitles**: Live Translator now works out of the box using native macOS on-device translation—no API keys or extra downloads needed—alongside offline Canary speech translation across English and 24 European languages, Ollama, and Cloud providers. Subtitles stay anchored in a flicker-free two-line bar (bold translation on top, live original speech underneath) with automatic two-way microphone language detection.
+- **App & Website Auto-Enter Rules**: Built-in routing automatically sends with `Return` in chat apps, `⌘Return` on GitHub and Linear, and safely skips `Return` in Mail, Notes, Notion, Obsidian, and Google Docs—with custom per-app and per-website rules in Settings.
+- **Voice Commands on Selected Text & One-Click Quick-Teach**: Optionally highlight text in any app, hold your shortcut, and speak an instruction ("Make it shorter", "Fix grammar", "More polite") to transform it in place, or fix uncertain words in History and the Menu Bar in one click so WhisperKiller remembers them next time.
+- **Automatic Google Meet Recording Watcher**: Newly finished Google Meet recordings appear automatically with an unread count badge on the Meet tab and optional background transcription.
+
+### Changed
+- **120 FPS Smooth Scrolling, Zero Idle Overhead & Crisp Settings Alignment**: Decoupled background audio metering from workspace windows, unmounted inactive tabs, removed offscreen scroll masks and background polling timers for zero impact on fullscreen games, standardized every Settings card onto flush-left labels and flush-right switches/dropdowns (including the Live Translator source selector), and moved detailed format hints into compact `(i)` popovers.
+- **Higher-Contrast AI Chat**: AI Chat switches onto a denser, higher-contrast window surface with distinct message cards for comfortable reading while keeping the airy translucent glass on every other tab.
+
+### Fixed
+- **No More Hanging or Duplicate macOS Permission Popups**: Eliminated duplicate `"Device Control and Data Access"` system alerts that could stack or stay hanging behind System Settings after app updates or dictations without Accessibility enabled.
+- **Zero-Freeze Shortcuts & Empty-Editor Auto-Enter**: Moved global shortcuts to native macOS Carbon hotkeys and lightweight non-blocking Accessibility checks so typing and switching apps stay instant, and fixed Auto-Enter on the very first dictation into empty rich-text chat composers.
+
+---
+
+## [5.0.10] - 2026-12-21
+
+### Fixed
+- **Words stay in order during live dictation**: Fixed parts of words jumping to the end of an insertion or splitting with stray spaces while dictating into chat apps and web editors.
+- **Live formatting matches your settings**: Lowercase and punctuation preferences now apply right as text streams in, not just when saved to History.
+
+---
+
+## [5.0.9] - 2026-12-20
+
+### Added
+- **One window for everything**: History, Files, Meet, AI Chat, and Settings now live in a single tabbed window (`⌘1`–`⌘5`), so you can jump between them without juggling windows or losing an active file queue.
+- **Voice-replace any selection**: Highlight text before pressing the recording shortcut to replace only that selection with your finished dictation—even while Streaming mode is enabled.
+
+### Changed
+- **Cleaner menu bar and workspace**: Refreshed the menu bar menu and Accessibility setup card, moved Google Meet into its own top-level tab, redesigned the Files drop zone, and simplified the Engine & API settings view.
+
+### Fixed
+- **More reliable dictation and Auto-Enter**: Fixed false "Not inserted" warnings after live dictation, improved first-try Auto-Enter in chat and web apps, and made clicking into any text field mid-recording send your dictation there.
+- **Smoother everyday polish**: The recording pill appears and disappears cleanly without stray flashes, Settings preview only shows when you adjust it, accidental silent taps no longer trigger an error, and action buttons like Copy no longer jump in size when clicked.
+
+---
+
+## [5.0.8] - 2026-12-20
+
+### Fixed
+- You can start speaking before choosing a text field. Click an editable field while recording to direct the dictation there. Switching apps alone won’t redirect it.
+- Auto-Enter can now recognize the first insertion in more empty fields with placeholder text.
+- Quickly pressing the recording shortcut again after releasing it no longer discards the recording. Separate dictations appended to the same unchanged draft stay separated.
+
+---
+
+## [5.0.7] - 2026-12-20
+
+### Fixed
+- ChatGPT for Mac receives completed Single Block dictations without using Cmd+V, so an older clipboard item cannot replace the new text during automatic insertion.
+- Auto-Enter stays tied to the original editor, including supported floating fields. A paste is skipped if another app has replaced the clipboard before Cmd+V.
+- The recording indicator keeps its height as it changes states. Drag it directly to move it, and use the separate scale slider in Settings.
+
+---
+
+## [5.0.6] - 2026-12-20
+
+### Added
+- Resize the recording pill with a live preview. Drag it along the top of the screen to snap to a screen edge, the notch, or the WhisperKiller menu bar icon. Choose whether it appears at the top, from the icon, or from the app window.
+
+### Fixed
+- Start another recording while the previous one is processing. The earlier result stays in History instead of typing into the new field.
+- Auto-Enter now works on the first insertion into an empty rich-text field that exposes a placeholder line break.
+- Choose Streaming or Single Block in either the recording pill or Settings. Both controls save the same choice.
+- Live dictation waits while you select text instead of replacing your selection.
+
+---
+
+## [5.0.5] - 2026-12-19
+
+### Fixed
+- Live dictation resumes at the actual end of the field after you shorten a draft.
+- In editors that don't expose their caret to macOS, a click no longer leaves dictation stuck in a pause. A detected move back into the draft still pauses, and switching apps still protects the original target.
+- Stopping dictation rechecks the field before inserting the final words. If a live chunk was interrupted partway through, the full transcript is copied instead of automatically sending an incomplete message.
+
+---
+
+## [5.0.4] - 2026-12-19
+
+### Fixed
+- Clipboard paste no longer restores an older clipboard entry on a timer while the destination is still handling the paste. The fresh transcript stays in the clipboard. Choose Typing instead to keep the clipboard untouched during normal insertion.
+- Auto-Enter waits for text readback in supported fields. Apps that do not expose their text continue to use the normal keyboard sequence.
+- Dictation stays with the app it started in. If you switch apps, it won’t type or send into the new one. App-switch shortcuts remain available.
+- Added VoiceOver labels for recording and transcription controls.
+
+### Changed
+- Sharpened the microphone icon for the Dock and menu bar.
+
+---
+
 ## [5.0.3] - 2026-12-13
 
 ### Added
