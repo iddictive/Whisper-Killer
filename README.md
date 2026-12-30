@@ -1,10 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/editorial-hero-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="assets/editorial-hero-light.webp">
-    <img src="assets/editorial-hero-dark.webp" alt="WhisperKiller — Press. Speak. Done. Private voice-to-text, meeting transcription, offline translation, and Markdown viewing for macOS." width="960">
-  </picture>
+  <img src="assets/app-icon.png" alt="WhisperKiller" width="96" height="96">
 </p>
+
+<h1 align="center">WhisperKiller</h1>
+
+<p align="center"><strong>Press. Speak. Done.</strong><br>Private voice-to-text, meeting transcription, offline live translation, and Markdown viewing for macOS.</p>
 
 <p align="center">
   <a href="https://github.com/iddictive/Whisper-Killer/releases/latest">Download DMG</a> ·
@@ -29,13 +29,12 @@
   <sub>Click preview to watch the full 4K 60fps film with sound: <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a> · <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a></sub>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/bento-en-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="assets/bento-en-light.webp">
-    <img src="assets/bento-en-dark.webp" alt="WhisperKiller highlights: Speak into any macOS app with 0 ms cloud, 100% on-device Apple Silicon engines, offline Live Translator, and bot-free Google Meet plus Markdown Viewer" width="960">
-  </picture>
-</p>
+Press a shortcut, speak anywhere on macOS, and watch clean text stream straight into your cursor—locally on Apple Silicon with zero subscriptions and zero cloud lock-in.
+
+- **Speak into any macOS app** — Live streaming types into native, browser, and Electron editors with automatic window-switch pause, a pure-GPU window bezel glint, `Classic ⌘V (Direct)`, and per-app Auto-Enter.
+- **100% on-device Apple Silicon** — Parakeet, Cohere 2.0 Nano, Qwen3-ASR, and Whisper run locally. Bring your own API key only when you want cloud models.
+- **Offline Live Translator** — Translate microphone or system audio out of the box via native macOS translation or offline Canary in a steady two-line floating bar.
+- **Bot-free Meet & Markdown viewer** — Import Google Meet recordings straight from Drive with local speaker diarization (no bots on calls), and open local `.md` docs with image-embedded `⌘C` copy.
 
 ## Quick start
 
@@ -143,13 +142,10 @@ make verify   # run tests and verify release build
   <sub>Нажмите на превью, чтобы открыть полный 4K 60fps ролик со звуком: <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a> · <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a></sub>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/bento-ru-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="assets/bento-ru-light.webp">
-    <img src="assets/bento-ru-dark.webp" alt="Возможности WhisperKiller: диктовка в любое окно macOS без облака, локальные движки Apple Silicon, офлайн Live Translator, импорт Meet без ботов и Markdown Viewer" width="960">
-  </picture>
-</p>
+- **Диктовка в любое окно macOS** — Потоковая печать прямо в нативные, браузерные и Electron-редакторы с автопаузой при смене окна, GPU-бликом контура, `Classic ⌘V (Direct)` и правилами Auto-Enter.
+- **100% локально на Apple Silicon** — Parakeet, Cohere 2.0 Nano, Qwen3-ASR и Whisper работают на устройстве без подписок. Свой API-ключ нужен только для облачных моделей.
+- **Офлайн Live Translator из коробки** — Перевод речи с микрофона или системного звука сразу через встроенный локальный переводчик macOS или офлайн Canary в двухстрочной панели субтитров.
+- **Meet без ботов и Markdown Viewer** — Импорт записей Google Meet из Drive с локальной диаризацией (без ботов на звонке) и вкладка **Markdown (`⌘5`)** с копированием картинок по `⌘C`.
 
 ### Быстрый старт
 
