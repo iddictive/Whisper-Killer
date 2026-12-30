@@ -1,11 +1,12 @@
 <div align="center">
-  <img src="assets/app-icon.png" alt="" width="76" height="76" />
-  <br /><br />
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/whisperkiller-wordmark-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/whisperkiller-wordmark-light.svg" />
-    <img alt="WhisperKiller" src="assets/whisperkiller-wordmark-light.svg" width="259" />
-  </picture>
+  <p><img src="assets/app-icon.png" alt="" width="76" height="76" /></p>
+  <p>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/whisperkiller-wordmark-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/whisperkiller-wordmark-light.svg" />
+      <img alt="WhisperKiller" src="assets/whisperkiller-wordmark-light.svg" width="259" />
+    </picture>
+  </p>
   <p><strong>Press. Speak. Done.</strong> — Private voice-to-text, live translation, and Markdown on Apple Silicon.</p>
   <p>
     <a href="https://github.com/iddictive/Whisper-Killer/releases/latest"><strong>Download DMG</strong></a>
