@@ -1,78 +1,90 @@
-<p align="center">
-  <img src="assets/app-icon.png" alt="WhisperKiller" width="96" height="96">
-</p>
-
-<h1 align="center">WhisperKiller</h1>
-
-<p align="center"><strong>Press. Speak. Done.</strong><br>Private voice-to-text, meeting transcription, offline live translation, and Markdown viewing for macOS.</p>
-
-<p align="center">
-  <a href="https://github.com/iddictive/Whisper-Killer/releases/latest">Download DMG</a> ·
-  <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">4K Film</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#engines">Engines</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="#russian">Русский</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/iddictive/Whisper-Killer/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iddictive/Whisper-Killer"></a>
-  <img alt="macOS 14 or newer" src="https://img.shields.io/badge/macOS-14%2B-333333">
-</p>
+<div align="center">
+  <img src="assets/app-icon.png" alt="" width="76" height="76" />
+  <br /><br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/whisperkiller-wordmark-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/whisperkiller-wordmark-light.svg" />
+    <img alt="WhisperKiller" src="assets/whisperkiller-wordmark-light.svg" width="259" />
+  </picture>
+  <p><strong>Press. Speak. Done.</strong> — Private voice-to-text, live translation, and Markdown on Apple Silicon.</p>
+  <p>
+    <a href="https://github.com/iddictive/Whisper-Killer/releases/latest"><strong>Download DMG</strong></a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">4K Film</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="#quick-start">Quick start</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="CHANGELOG.md">Changelog</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="#russian">Русский</a>
+  </p>
+  <p>
+    <a href="https://github.com/iddictive/Whisper-Killer/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iddictive/Whisper-Killer?color=333333&labelColor=1f2328" /></a>
+  </p>
+</div>
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">
-    <img src="assets/hero-loop-en.webp" alt="WhisperKiller live streaming dictation with optical shimmer and real-time offline translation on Apple Silicon" width="960">
+    <img src="assets/hero-loop-en.webp" alt="WhisperKiller live streaming dictation with optical shimmer and real-time offline translation on Apple Silicon" width="960" />
   </a>
+  <br />
+  <sub><i>Watch full 4K60 film with sound: <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a> · <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a></i></sub>
 </p>
-<p align="center">
-  <sub>Click preview to watch the full 4K 60fps film with sound: <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a> · <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a></sub>
-</p>
 
-Press a shortcut, speak anywhere on macOS, and watch clean text stream straight into your cursor—locally on Apple Silicon with zero subscriptions and zero cloud lock-in.
+<br />
 
-- **Speak into any macOS app** — Live streaming types into native, browser, and Electron editors with automatic window-switch pause, a pure-GPU window bezel glint, `Classic ⌘V (Direct)`, and per-app Auto-Enter.
-- **100% on-device Apple Silicon** — Parakeet, Cohere 2.0 Nano, Qwen3-ASR, and Whisper run locally. Bring your own API key only when you want cloud models.
-- **Offline Live Translator** — Translate microphone or system audio out of the box via native macOS translation or offline Canary in a steady two-line floating bar.
-- **Bot-free Meet & Markdown viewer** — Import Google Meet recordings straight from Drive with local speaker diarization (no bots on calls), and open local `.md` docs with image-embedded `⌘C` copy.
+### Highlights
 
-## Quick start
+- **Speak anywhere.** Live streaming types into native, browser, and Electron apps with window-switch pause and `Classic ⌘V (Direct)`.
+- **100% on-device.** Parakeet, Cohere 2.0 Nano, Qwen3-ASR, and Whisper run locally on Apple Silicon; bring an API key only for cloud models.
+- **Offline Live Translator.** Translate microphone or system audio out of the box via macOS on-device translation or offline Canary.
+- **Meet & Markdown.** Import Google Meet recordings from Drive with local speaker separation, and view `.md` docs (`⌘5`) with embedded-image `⌘C` copy.
+
+<br />
+
+### Quick start
 
 1. Download the latest DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) and drag WhisperKiller into **Applications**.
-2. Complete setup and allow **Microphone** access. **Accessibility** permission is optional: Microphone alone powers app and menu-bar dictation, file queues, Meet imports, History, Markdown viewing, and clipboard copy. Turn on Accessibility when you want global shortcuts and automatic pasting into other apps.
-3. Pick a local engine and download its model, or connect Cloud with your own API key.
-4. Press **Option + Space** to dictate, or switch to hybrid Push-to-Talk (short tap for hands-free toggle, hold and release to send).
+2. Allow **Microphone** access (**Accessibility** is optional—turn it on only for global shortcuts and automatic pasting into other apps).
+3. Pick a local engine and download its model, or connect an OpenAI-compatible API key.
+4. Press **Option + Space** to dictate, or switch to hybrid Push-to-Talk (tap to toggle, hold to send).
 
-## One workspace. Zero friction.
+<br />
 
-History, Files, Meet, AI Chat, offline **Markdown Viewer (`⌘5`)**, and Settings live in one native macOS window without interrupting active queues. Choose **Streaming**, **Single Block**, or **`Classic ⌘V (Direct)`** inside `Settings → Capture & Automation → Delivery & Overlay` without hiding any features. Highlight text in any app to edit it by voice, add jargon to Custom Vocabulary or Quick-Teach in one click, and copy Markdown selections with local images via `⌘C` cleanly into Gmail, Notion, Google Docs, Slack, and Apple Notes.
+### One workspace
 
-<p align="center">
-  <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller macOS menu bar popover, tabbed workspace, floating streaming pill, and offline Live Translator" width="960"></a>
-</p>
-
-## Meetings without bots. Translation without cloud.
-
-Connect Google OAuth in the **Meet** tab to browse your calendar, detect newly finished recordings automatically with an unread badge, download straight from Drive or by URL, separate speakers locally on Apple Silicon, and query transcripts in AI Chat—with no third-party bot joining calls. Need live captions instead? **Live Translator** runs immediately on native macOS on-device translation (or offline Canary across English and 24 European languages, Ollama, or Cloud) for both microphone and system audio.
+History, Files, Meet, AI Chat, offline Markdown Viewer (`⌘5`), and Settings live in one native macOS window without interrupting active queues.
 
 <p align="center">
-  <a href="assets/meet-calendar.webp"><img src="assets/meet-calendar.webp" alt="WhisperKiller Meet Calendar tab for importing Google Meet recordings" width="820"></a>
+  <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller macOS menu bar popover, tabbed workspace, floating streaming pill, and offline Live Translator" width="960" /></a>
 </p>
+
+<br />
+
+### Meetings without bots
+
+Connect Google OAuth in **Meet** to auto-detect Drive recordings with local speaker separation—or run **Live Translator** on microphone and system audio offline.
+
+<p align="center">
+  <a href="assets/meet-calendar.webp"><img src="assets/meet-calendar.webp" alt="WhisperKiller Meet Calendar tab for importing Google Meet recordings" width="820" /></a>
+</p>
+
+<br />
 
 <a id="engines"></a>
 
-## Drop files. Pick any engine.
+### Drop files, pick any engine
 
-Drag audio or video recordings into **Files** for batch transcription with range trimming, click any word in History to jump to that exact moment or play it aloud locally, and toggle an opt-in Russian and English profanity cutter behind an `18+` blur. Switch anytime between local Core ML, MLX, `whisper.cpp`, local Ollama, and OpenAI-compatible cloud providers.
+Batch-transcribe audio or video with range trimming, word-level playback, an opt-in profanity filter, and instant switching across Core ML, MLX, `whisper.cpp`, Ollama, or cloud BYOK.
 
 <p align="center">
-  <a href="assets/files-and-engines.webp"><img src="assets/files-and-engines.webp" alt="WhisperKiller Files batch transcription tab and Engine and API settings" width="960"></a>
+  <a href="assets/files-and-engines.webp"><img src="assets/files-and-engines.webp" alt="WhisperKiller Files batch transcription tab and Engine and API settings" width="960" /></a>
 </p>
 
 <details>
 <summary><strong>Engine matrix, provider setup & 17 supported languages</strong></summary>
 
-<br>
+<br />
 
 | Engine | Best for | Requirements |
 | --- | --- | --- |
@@ -91,19 +103,21 @@ WhisperKiller exposes 17 selectable languages plus auto-detect: English, Russian
 
 </details>
 
-## Releases & source code
+<br />
 
-Full source code in this public repository is open and auditable up to **v4.1**. Starting with **v5.0**, active development moved to a private repository while **free macOS `.dmg` builds and automatic in-app updates continue to ship here in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
+### Releases and source code
+
+Public source code in this repository is open and auditable through **v4.1**; starting with **v5.0**, development moved to a private repository while free macOS `.dmg` builds and in-app updates continue in [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
 
 | Track | Source | Included |
 | --- | --- | --- |
-| **v4.1 (Open Source)** | Public (`main`) | Core dictation, file and Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets, Ollama refinement, AI Chat, History, onboarding |
-| **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` plus tabbed workspace with offline Markdown Viewer (`⌘5`), focus-pinned Streaming Dictation with GPU bezel glint & shimmer, `Classic ⌘V (Direct)`, built-in macOS & Canary Live Translator, Cohere 2.0 Nano, per-app Auto-Enter, Custom Vocabulary, Quick-Teach, profanity cutter, on-device speaker diarization, and word timestamps with local read-aloud |
+| **v4.1 (Open Source)** | Public (`main`) | Core dictation, file and Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets, Ollama refinement, AI Chat, History |
+| **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` plus tabbed workspace with offline Markdown Viewer (`⌘5`), focus-pinned Streaming Dictation with GPU bezel glint & shimmer, `Classic ⌘V (Direct)`, macOS & Canary Live Translator, Cohere 2.0 Nano, per-app Auto-Enter, Custom Vocabulary, Quick-Teach, profanity filter, local speaker diarization, and word timestamps with local read-aloud |
 
 <details>
 <summary><strong>Build from source (v4.1) & system requirements</strong></summary>
 
-<br>
+<br />
 
 Building from this repository compiles the open-source **v4.1** tree. For the latest release features, download the DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
 
@@ -129,39 +143,44 @@ make verify   # run tests and verify release build
 
 <a id="russian"></a>
 
-## Русский
+### Русский
 
-**Нажал. Сказал. Готово.** Локальная диктовка, транскрибация встреч, офлайн-перевод речи и просмотр Markdown на Apple Silicon — без подписок и обязательного облака.
+**Нажал. Сказал. Готово.** Локальная диктовка, транскрибация встреч, офлайн-перевод речи и Markdown на Apple Silicon — без подписок.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">
-    <img src="assets/hero-loop-ru.webp" alt="Потоковая диктовка WhisperKiller с мягким шиммером и живым офлайн-переводом на Apple Silicon" width="960">
+    <img src="assets/hero-loop-ru.webp" alt="Потоковая диктовка WhisperKiller с мягким шиммером и живым офлайн-переводом на Apple Silicon" width="960" />
   </a>
-</p>
-<p align="center">
-  <sub>Нажмите на превью, чтобы открыть полный 4K 60fps ролик со звуком: <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a> · <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a></sub>
+  <br />
+  <sub><i>Смотреть полный 4K60 ролик со звуком: <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a> · <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a></i></sub>
 </p>
 
-- **Диктовка в любое окно macOS** — Потоковая печать прямо в нативные, браузерные и Electron-редакторы с автопаузой при смене окна, GPU-бликом контура, `Classic ⌘V (Direct)` и правилами Auto-Enter.
-- **100% локально на Apple Silicon** — Parakeet, Cohere 2.0 Nano, Qwen3-ASR и Whisper работают на устройстве без подписок. Свой API-ключ нужен только для облачных моделей.
-- **Офлайн Live Translator из коробки** — Перевод речи с микрофона или системного звука сразу через встроенный локальный переводчик macOS или офлайн Canary в двухстрочной панели субтитров.
-- **Meet без ботов и Markdown Viewer** — Импорт записей Google Meet из Drive с локальной диаризацией (без ботов на звонке) и вкладка **Markdown (`⌘5`)** с копированием картинок по `⌘C`.
+<br />
 
-### Быстрый старт
+- **Диктовка в любое окно.** Потоковая печать в нативные, браузерные и Electron-приложения с автопаузой при смене окна и `Classic ⌘V (Direct)`.
+- **100% локально на Apple Silicon.** Parakeet, Cohere 2.0 Nano, Qwen3-ASR и Whisper работают на устройстве; свой API-ключ нужен только для облака.
+- **Офлайн Live Translator.** Перевод микрофона и системного звука из коробки через локальный переводчик macOS или офлайн Canary.
+- **Meet без ботов и Markdown.** Импорт записей Google Meet из Drive с локальной диаризацией и просмотр `.md` (`⌘5`) с копированием картинок по `⌘C`.
+
+<br />
+
+#### Быстрый старт
 
 1. Скачайте свежий DMG из [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) и перенесите приложение в **Applications**.
-2. Пройдите настройку и разрешите доступ к **Микрофону**. **Универсальный доступ (Accessibility)** опционален: без него работают диктовка из приложения и строки меню, очередь файлов, импорт Meet, История, Markdown Viewer и копирование в буфер; включите его для глобальных шорткатов и автовставки в другие приложения.
+2. Разрешите доступ к **Микрофону** (**Универсальный доступ / Accessibility** опционален: нужен только для глобальных шорткатов и автовставки в другие приложения).
 3. Выберите локальный движок и загрузите модель либо укажите свой API-ключ для облака.
-4. Нажмите **Option + Space** или включите гибридный Push-to-Talk (короткое нажатие — запись без удержания, удержание — отправка по отпусканию).
+4. Нажмите **Option + Space** для диктовки или переключитесь на гибридный Push-to-Talk (тап включает и выключает запись, удержание отправляет по отпусканию).
 
-### Открытый код и релизы
+<br />
 
-Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
+#### Открытый код и релизы
+
+Исходный код в этом репозитории открыт до **v4.1**; начиная с **v5.0** разработка перешла в приватный репозиторий, а бесплатные `.dmg`-сборки и автообновления продолжают выходить в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
 
 <details>
 <summary><strong>Движки, сборка из исходников (v4.1) и ссылки</strong></summary>
 
-<br>
+<br />
 
 На Apple Silicon локально доступны **Parakeet Ultra / TDT v3**, **Cohere 2.0 Nano** (`Core ML`), **Qwen3-ASR** (Python/MLX) и **Whisper** (`whisper.cpp`), для постобработки — **Ollama**, а для облака — OpenAI, Groq, Mistral, OpenRouter или любой OpenAI-совместимый endpoint. Поддерживаются 17 языков и автоопределение (подробная таблица — в разделе [Engines](#engines)).
 
