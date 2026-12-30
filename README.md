@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/iddictive/Whisper-Killer/releases/latest">Download for macOS</a> ·
+  <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">4K Video</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#engines">Engines</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -30,6 +31,15 @@ WhisperKiller turns a global shortcut into speech-to-text anywhere on macOS. Run
 > | --- | --- | --- |
 > | **v4.1 (Open Source)** | Public (`main`) | Core dictation, file/Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets, Ollama post-processing, AI Chat, History, redesigned onboarding |
 > | **v5.0–v5.2.1 (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + tabbed workspace with offline **Markdown Viewer** (`⌘5`) and image-embedded `⌘C` copy, focus-pinned **Streaming Dictation** with pure-GPU bezel glint & optical shimmer, **`Classic ⌘V`** direct paste option, **Live Translator** (native macOS on-device + offline Canary), **Cohere 2.0 Nano**, per-app Auto-Enter, **Custom Vocabulary**, profanity cutter, on-device speaker diarization, and word timestamps with local read-aloud |
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">
+    <img src="assets/promo-video-en.webp" alt="Watch WhisperKiller 4K 60fps product film on YouTube (English)" width="960">
+  </a>
+</p>
+<p align="center">
+  <sub>Watch the 4K 60fps product film on YouTube: <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a> · <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a></sub>
+</p>
 
 <p align="center">
   <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller macOS menu bar popover, tabbed workspace, floating streaming pill, and offline Live Translator" width="1040"></a>
@@ -142,6 +152,15 @@ WhisperKiller — приложение в строке меню macOS для л�
 > Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)** (актуальный релиз — **v5.2.1**).
 >
 > В **v5.0–v5.2.1** дополнительно вошли: единое окно со встроенным офлайн **Markdown Viewer** (`⌘5`) и копированием картинок по `⌘C` для веб-редакторов, потоковая диктовка (**Streaming Dictation**) с GPU-бликом рамки окна и мягким шиммером вставки, режим **`Classic ⌘V`** в настройках вставки без скрытия функций, **Live Translator** на системном локальном переводчике macOS и офлайн **Canary**, **Cohere 2.0 Nano**, правила автоотправки по приложениям и сайтам, пользовательский словарь и самообучение, фильтр мата, бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальной озвучкой.
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">
+    <img src="assets/promo-video-ru.webp" alt="Смотреть 4K 60fps видео-обзор WhisperKiller на YouTube (Русский)" width="960">
+  </a>
+</p>
+<p align="center">
+  <sub>Смотреть видео-обзор в 4K 60fps на YouTube: <a href="https://www.youtube.com/watch?v=EQ1VisE3MnM">Русский</a> · <a href="https://www.youtube.com/watch?v=tZfueTfuaJo">English</a></sub>
+</p>
 
 ### Установка
 
