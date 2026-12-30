@@ -47,7 +47,7 @@ Official install/build scripts target Apple Silicon and macOS 14 or newer. Local
 ## Why WhisperKiller
 
 - **Zero subscriptions, local-first**: Runs on Apple Silicon via Core ML, MLX, or `whisper.cpp` with no monthly fee or $250 lifetime paywall.
-- **Focus-pinned streaming, GPU rim glint & Classic `⌘V` (`v5.0–v5.2.1`)**: Dictate live into native, browser, or Electron editors with automatic pause on window switch, click-to-retarget, voice commands on selected text, and per-app Auto-Enter rules. A layered insertion shimmer and zero-CPU `QuartzCore` outer window bezel glint trace the target field cleanly, while `Classic ⌘V (Direct)` sits inside `Settings → Capture & Automation → Delivery & Overlay` without hiding any features.
+- **Focus-pinned streaming, GPU rim glint & Classic `⌘V` (`v5.0–v5.2.1`)**: Dictate live into native, browser, or Electron editors with automatic pause on window switch, click-to-retarget, voice commands on selected text, and per-app Auto-Enter rules. A layered insertion shimmer and pure-GPU outer window bezel glint trace the target field cleanly, while `Classic ⌘V (Direct)` sits inside `Settings → Capture & Automation → Delivery & Overlay` without hiding any features.
 - **Built-in offline Markdown Viewer (`v5.2+`)**: Open `.md` and `.mdx` files from Finder, drag-and-drop, or the **Markdown** (`⌘5`) tab with tables, task lists, callout alerts, code copy buttons, frontmatter chips, outline, image lightbox, and live reload. Pressing `⌘C` on selected text with local images embeds optimized images into web-ready clipboard formats so posts and screenshots paste cleanly into Gmail, Notion, Docs, Slack, and Apple Notes.
 - **Google Calendar & Meet import without meeting bots**: Connect Google OAuth in the **Meet** tab to browse your calendar, watch automatically for new recordings with an unread badge, pull files from Drive or by URL, diarize speakers locally, summarize, and query transcripts in AI Chat—no third-party bot joining calls.
 - **Out-of-the-box offline Live Translator (`v5.1+`)**: Works immediately using native macOS on-device translation with no API keys or extra downloads, alongside offline Canary speech translation, Ollama, and Cloud providers. A steady two-line overlay shows translation on top and live original speech below for both microphone and system audio.
@@ -126,7 +126,7 @@ release. See [the release contract](docs/releases.md) for validation and retries
 - Apple Silicon for the official install/build scripts
 - 8 GB RAM minimum; 16 GB or more for larger local models
 - Microphone permission for dictation
-- Accessibility permission (optional): needed only for global shortcuts and automatic text insertion into other apps; `v5.2.1` automatically clears stale ad-hoc Accessibility grants on reinstall or update
+- Accessibility permission (optional): needed only for global shortcuts and automatic text insertion into other apps; `v5.2.1` automatically clears stale Accessibility grants on reinstall or update
 
 ---
 
@@ -141,7 +141,7 @@ WhisperKiller — приложение в строке меню macOS для л�
 >
 > Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)** (актуальный релиз — **v5.2.1**).
 >
-> В **v5.0–v5.2.1** дополнительно вошли: единое окно со встроенным офлайн **Markdown Viewer** (`⌘5`) и копированием картинок по `⌘C` для веб-редакторов, потоковая диктовка (**Streaming Dictation**) с GPU-бликом рамки окна на `QuartzCore` и мягким шиммером вставки, режим **`Classic ⌘V`** в настройках вставки без скрытия функций, **Live Translator** на системном локальном переводчике macOS и офлайн **Canary**, **Cohere 2.0 Nano**, правила автоотправки по приложениям и сайтам, пользовательский словарь и самообучение, фильтр мата, бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальной озвучкой.
+> В **v5.0–v5.2.1** дополнительно вошли: единое окно со встроенным офлайн **Markdown Viewer** (`⌘5`) и копированием картинок по `⌘C` для веб-редакторов, потоковая диктовка (**Streaming Dictation**) с GPU-бликом рамки окна и мягким шиммером вставки, режим **`Classic ⌘V`** в настройках вставки без скрытия функций, **Live Translator** на системном локальном переводчике macOS и офлайн **Canary**, **Cohere 2.0 Nano**, правила автоотправки по приложениям и сайтам, пользовательский словарь и самообучение, фильтр мата, бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальной озвучкой.
 
 ### Установка
 

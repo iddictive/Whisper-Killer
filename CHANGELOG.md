@@ -7,52 +7,47 @@ All notable updates to WhisperKiller — written for the people who use it every
 ## [5.2.1] - 2026-12-29
 
 ### Fixed
-- **Eliminated Window-Rim `RenderBox` Crash & Fixed Bezel Alignment**: Rebuilt the outer window border glint onto pure GPU `QuartzCore` (`CAShapeLayer` + `CAGradientLayer`) instead of a full-screen async SwiftUI `Canvas` with offscreen blur passes—preventing macOS `RB::SurfacePool` heap corruption crashes, dropping per-frame CPU overhead to zero, overriding `constrainFrameRect` so maximized windows never shift the glint down behind the menu bar, and locking geometry to WindowServer's exact `kCGWindowBounds` while ignoring off-screen Stage Manager strips.
-- **More Reliable Auto-Enter in Non-Empty & Web/Electron Chat Inputs**: Clamped out-of-range `AXSelectedTextRange` offsets instead of aborting paste and Auto-Enter, confirmed edits on upward box expansion, leftward line wrap, caret-range advance, and reformatted paste growth, and added stale-`AXValue` web/Electron composer fallback across both direct `insert()` and `finishStreaming()`.
-- **Clean Accessibility Reinstall Flow**: Both `GitHubUpdater` and local install scripts now detect ad-hoc `cdhash` changes and automatically clear dead Accessibility TCC entries before relaunch so re-enabling works on the first try, while preserving grants untouched whenever a stable signing certificate is present.
+- **Crash-free, aligned window-rim glint**: Rebuilt the outer window border highlight to run purely on the GPU, stopping crashes on long sessions and keeping the glint aligned on maximized windows and under Stage Manager.
+- **Reliable Auto-Enter in web and Electron chats**: Auto-Enter now sends reliably after pasting or dictating into already-filled chat boxes and rich web editors.
+- **First-try Accessibility recovery after updates**: Updating or reinstalling clears stale Accessibility permission entries automatically when needed so re-enabling works on the first try.
 
 ---
 
 ## [5.2] - 2026-12-27
 
 ### Added
-- **Built-in Markdown Viewer with Web-Ready `⌘C` Copy**: Open `.md`, `.markdown`, `.mkd`, `.mdown`, and `.mdx` files from Finder, drag-and-drop, or the new **Markdown** (`⌘5`) tab with offline GitHub-flavored rendering (tables, task lists, callout alerts, code copy buttons, frontmatter chips, collapsible outline, image lightbox, and live file reload). Selecting text with local images and pressing `⌘C` (or `⌘⇧C` for the full document) embeds optimized images across HTML, WebArchive, RTFD, and RTF so formatting and screenshots paste cleanly into web editors, Gmail, Notion, Docs, Slack, and Apple Notes. Set WhisperKiller as your default `.md` viewer in one click.
+- **Built-in offline Markdown Viewer (`⌘5`)**: Open `.md` and `.mdx` files from Finder, drag-and-drop, or the new **Markdown** tab with tables, task lists, callouts, code copy buttons, frontmatter chips, a collapsible outline, an image lightbox, live reload, and one-click default `.md` viewer setup.
+- **Web-ready `⌘C` copy with embedded images**: Copying selected text with local images (or `⌘⇧C` for the whole document) embeds images so formatting and screenshots paste directly into Gmail, Notion, Google Docs, Slack, and Apple Notes.
 
 ### Improved
-- **Layered Optical Insertion Shimmer & Prismatic Window Glint**: Rebuilt the text-insertion highlight with a soft chromatic veil, angled specular caustic ribbon, feathered four-edge masks that eliminate hard window-edge clipping at every animation frame, and a matching prismatic bezel glint.
-- **Streamlined Delivery Settings (`Classic ⌘V` Without Hiding Features)**: Removed the duplicate global Work Mode switcher from the sidebar and App tab so `Classic ⌘V (Direct)` now lives right inside `Settings → Capture & Automation → Delivery & Overlay` alongside Streaming, Single Block, and Auto-Enter—without hiding Meet, AI Chat, AI Modes, Learning, Profanity Cutter, or Live Translator.
-- **Clearer Push to Talk Guidance**: Updated Push to Talk copy to explain its hybrid behavior (short tap for hands-free toggle, hold and release to send).
+- **Cleaner insertion shimmer and window glint**: Softened the text-insertion highlight and outer border glint so edges fade smoothly without hard clipping.
+- **Simpler `Classic ⌘V (Direct)` access**: Moved `Classic ⌘V (Direct)` directly into `Settings → Capture & Automation → Delivery & Overlay` alongside Streaming, Single Block, and Auto-Enter—without hiding Meet, AI Chat, AI Modes, Learning, Profanity Cutter, or Live Translator.
+- **Clearer Push-to-Talk behavior**: Clarified how hybrid Push-to-Talk works (short tap for hands-free toggle, hold and release to send).
 
 ### Fixed
-- **More Reliable Smart Auto-Enter in Web & Electron Inputs**: Added the non-settable web/Electron composer fallback to direct `insert()` delivery so Auto-Enter no longer skips pressing Return when a rich editor leaves `AXValue` unchanged after paste or typing.
-- **History Cards & Meet Header Polish**: Aligned History cards, search bar, and stats header onto the standard `SW.card` surface instead of dark sunken panels, and removed the redundant secondary Meet Calendar header and orphaned trash icon inside the main tabbed window.
-- **No More Duplicate WhisperKiller Entries in Finder**: Dev builds no longer register duplicate `Open With` / `Services` handlers, release deploys no longer leave unpacked `dist/WhisperKiller.app` copies on disk, and local installs automatically prune stale LaunchServices entries and refresh Finder Services.
+- **Smarter Auto-Enter in web and Electron editors**: Auto-Enter no longer skips sending messages in rich web composers after paste or typing.
+- **Cleaner History, Meet, and Finder entries**: Polished History and Meet cards and eliminated duplicate WhisperKiller entries in Finder's "Open With" and Services menus.
 
 ---
 
 ## [5.1] - 2026-12-22
 
-### Improved
-- **Significantly Higher Speech Recognition Accuracy**: Rebuilt the live audio capture and resampling pipeline for zero lost samples across continuous speech, full-volume multi-channel XLR/USB microphone input, and dramatically cleaner word recognition across fast speech, quiet endings, and mixed terminology. Trailing words now appear ~0.5s after you pause without inserting unwanted mid-sentence periods on breathing pauses.
-- **Accessibility Permission Is Now Optional**: You no longer need to grant macOS Accessibility access unless you want automatic text insertion or global shortcuts inside other apps. Dictation from the app or menu bar, audio/video file transcription, Google Meet imports, History, and one-click clipboard copy all work with Microphone access alone—without nagging system popups.
-
 ### Added
-- **Full Smart Mode vs. Classic `⌘V` Compatibility Switcher**: Full Smart Mode remains active out of the box with live streaming, border glint, AI modes, profanity cutter, adaptive self-learning, and app rules—plus a sleek one-click **Classic (`⌘V`)** mode switcher in Settings that hides ~80% of smart settings down to pure, rock-solid clipboard `⌘V` paste (with optional `Enter`) while keeping every smart setting intact whenever you switch back.
-- **Translucent Window Border Glint & Text Glow**: Keeps the soft luminous text sweep inside the input field while a slow, hairline translucent glint gently traces the outer rounded border of the target application or popup window during both Live Streaming and Single Block insertion (toggleable in `Settings → Capture & Automation`).
-- **Built-in Russian & English Profanity Cutter (with 18+ Privacy Blur)**: Toggle the new speech profanity cutter in `Settings → Text & Profanity` behind an `18+` confirmation blur (while keeping Formatting open below), with separate one-click checkboxes for the built-in Russian and English swear dictionaries, an `(i)` format guide for custom `.txt` / `.csv` / `.json` wordlists, neural speech-model swear cleanup, automatic punctuation/capitalization repair, and zero false matches on normal words.
-- **Built-in macOS Live Translation & Steady Two-Line Subtitles**: Live Translator now works out of the box using native macOS on-device translation—no API keys or extra downloads needed—alongside offline Canary speech translation across English and 24 European languages, Ollama, and Cloud providers. Subtitles stay anchored in a flicker-free two-line bar (bold translation on top, live original speech underneath) with automatic two-way microphone language detection.
-- **App & Website Auto-Enter Rules**: Built-in routing automatically sends with `Return` in chat apps, `⌘Return` on GitHub and Linear, and safely skips `Return` in Mail, Notes, Notion, Obsidian, and Google Docs—with custom per-app and per-website rules in Settings.
-- **Voice Commands on Selected Text & One-Click Quick-Teach**: Optionally highlight text in any app, hold your shortcut, and speak an instruction ("Make it shorter", "Fix grammar", "More polite") to transform it in place, or fix uncertain words in History and the Menu Bar in one click so WhisperKiller remembers them next time.
-- **Automatic Google Meet Recording Watcher**: Newly finished Google Meet recordings appear automatically with an unread count badge on the Meet tab and optional background transcription.
+- **Built-in macOS Live Translation**: Live Translator now works out of the box using native macOS on-device translation—no API keys or extra downloads needed—alongside offline Canary speech translation across English and 24 European languages, Ollama, and Cloud providers, in a steady two-line subtitle bar with automatic two-way microphone detection.
+- **Per-app and per-website Auto-Enter rules**: Sends automatically with `Return` in chat apps, `⌘Return` on GitHub and Linear, and skips `Return` in Mail, Notes, Notion, Obsidian, and Google Docs, with custom rules in Settings.
+- **Voice commands on selected text & one-click Quick-Teach**: Highlight text in any app, hold your shortcut, and speak an instruction ("Make it shorter", "Fix grammar", "More polite") to transform it in place, or correct a word once in History or the Menu Bar so WhisperKiller remembers it.
+- **Opt-in Russian & English profanity cutter**: Toggle speech profanity cleanup in `Settings → Text & Profanity` behind an `18+` blur, with built-in Russian and English dictionaries, custom `.txt` / `.csv` / `.json` wordlists, and automatic punctuation repair.
+- **Automatic Google Meet recording watcher**: Newly finished Meet recordings appear automatically with an unread badge on the Meet tab and optional background transcription.
 
-### Changed
-- **120 FPS Smooth Scrolling, Zero Idle Overhead & Crisp Settings Alignment**: Decoupled background audio metering from workspace windows, unmounted inactive tabs, removed offscreen scroll masks and background polling timers for zero impact on fullscreen games, standardized every Settings card onto flush-left labels and flush-right switches/dropdowns (including the Live Translator source selector), and moved detailed format hints into compact `(i)` popovers.
-- **Higher-Contrast AI Chat**: AI Chat switches onto a denser, higher-contrast window surface with distinct message cards for comfortable reading while keeping the airy translucent glass on every other tab.
+### Improved
+- **Cleaner live speech accuracy**: Rebuilt audio capture for continuous speech and multi-channel USB/XLR microphones, cutting missed words on fast speech and quiet endings without stray mid-sentence periods on pauses.
+- **Accessibility permission is now optional**: Dictation from the app or menu bar, file transcription, Google Meet imports, History, and one-click copy all work with Microphone access alone—only global shortcuts and automatic pasting into other apps need Accessibility.
+- **Smoother scrolling and lower idle overhead**: Eliminated background metering overhead when workspace windows are closed so fullscreen apps and games stay unaffected, and raised AI Chat contrast for easier reading.
 
 ### Fixed
-- **Floating & Popup Window Dictation + Menu-Bar Click-Outside Dismissal**: Dictating into floating overlays, quick launchers, popovers, and browser extension popups now types directly into the focused popup instead of leaking into the active app window behind it, and clicking anywhere outside the menu-bar popover (or pressing `Escape`) dismisses it immediately even when opened in the background.
-- **No More Hanging or Duplicate macOS Permission Popups**: Eliminated duplicate `"Device Control and Data Access"` system alerts that could stack or stay hanging behind System Settings after app updates or dictations without Accessibility enabled.
-- **Zero-Freeze Shortcuts & Empty-Editor Auto-Enter**: Moved global shortcuts to native macOS Carbon hotkeys and lightweight non-blocking Accessibility checks so typing and switching apps stay instant, and fixed Auto-Enter on the very first dictation into empty rich-text chat composers.
+- **Dictating into floating popups and quick launchers**: Speech now types directly into focused overlays, popovers, and browser extension popups instead of the window behind them, and clicking outside the menu-bar popover (or pressing `Escape`) dismisses it cleanly.
+- **No more duplicate macOS permission popups**: Stopped repeated system permission alerts from stacking behind System Settings after updates.
+- **Snappier global shortcuts and first-message Auto-Enter**: Kept global shortcuts instant without stalling app switching, and fixed Auto-Enter on the very first dictation into empty rich-text chat boxes.
 
 ---
 
