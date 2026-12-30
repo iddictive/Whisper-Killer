@@ -4,7 +4,7 @@
 
 <h1 align="center">WhisperKiller</h1>
 
-<p align="center">Local-first dictation, file transcription, Google Meet imports, and offline live translation for macOS.</p>
+<p align="center">macOS menu bar app for local-first dictation, file transcription, Google Meet imports, offline live translation, and Markdown viewing.</p>
 
 <p align="center">
   <a href="https://github.com/iddictive/Whisper-Killer/releases/latest">Download for macOS</a> ·
@@ -19,7 +19,7 @@
   <img alt="macOS 14 or newer" src="https://img.shields.io/badge/macOS-14%2B-333333">
 </p>
 
-WhisperKiller turns a global shortcut into speech-to-text anywhere on macOS. Run local models on Apple Silicon with Parakeet, Cohere 2.0 Nano, Qwen3-ASR, or Whisper, or bring your own API key. Manage transcripts, batch audio/video files, Google Meet recordings, AI Chat, and settings in one tabbed macOS workspace.
+WhisperKiller turns a global shortcut into speech-to-text anywhere on macOS. Run local models on Apple Silicon or bring your own API key. Manage transcripts, batch audio/video files, Google Meet recordings, AI Chat, local Markdown docs, and settings in one tabbed window.
 
 > [!NOTE]
 > **Open-source (`v4.1`) & Private Releases (`v5.0+`)**
@@ -28,35 +28,34 @@ WhisperKiller turns a global shortcut into speech-to-text anywhere on macOS. Run
 >
 > | Track | Source | What is included |
 > | --- | --- | --- |
-> | **v4.1 (Open Source)** | Public (`main`) | Core dictation, file/Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets (OpenAI, Groq, Mistral, OpenRouter, Custom), Ollama post-processing, AI Chat, History, redesigned onboarding |
-> | **v5.0+ (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + unified 5-tab workspace (`History`, `Files`, `Meet`, `AI Chat`, `Settings`), focus-pinned **Streaming Dictation** with selection replacement, **Live Translator** (Mic + System Audio + offline **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, **Custom Vocabulary**, on-device **Speaker Diarization**, and clickable **Word Timestamps + local TTS** |
+> | **v4.1 (Open Source)** | Public (`main`) | Core dictation, file/Meet transcription, Parakeet / Whisper / Qwen3-ASR, Cloud presets, Ollama post-processing, AI Chat, History, redesigned onboarding |
+> | **v5.0–v5.2.1 (Free DMG Releases)** | Private repo → Public [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) | Everything in `v4.1` + tabbed workspace with offline **Markdown Viewer** (`⌘5`) and image-embedded `⌘C` copy, focus-pinned **Streaming Dictation** with pure-GPU bezel glint & optical shimmer, **`Classic ⌘V`** direct paste option, **Live Translator** (native macOS on-device + offline Canary), **Cohere 2.0 Nano**, per-app Auto-Enter, **Custom Vocabulary**, profanity cutter, on-device speaker diarization, and word timestamps with local read-aloud |
 
 <p align="center">
-  <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller macOS menu bar popover, unified History, Files, Meet, AI Chat, and Settings workspace, floating streaming pill, and offline Live Translator" width="1040"></a>
+  <a href="assets/interface-collage.webp"><img src="assets/interface-collage.webp" alt="WhisperKiller macOS menu bar popover, tabbed workspace, floating streaming pill, and offline Live Translator" width="1040"></a>
 </p>
 
 ## Quick start
 
-1. Download the DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) and move the app to Applications.
-2. Complete setup and grant Microphone and Accessibility permissions.
-3. Choose a transcription engine and download its model, or configure Cloud with your API key.
-4. Press **Option + Space** to dictate, or open file transcription and drop in a recording.
+1. Download the latest DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) and move the app to Applications.
+2. Complete setup and grant **Microphone** permission. **Accessibility** permission is optional: Microphone alone covers app or menu-bar dictation, file transcription, Google Meet imports, History, Markdown viewing, and clipboard copy. Enable Accessibility when you want global shortcuts and automatic text insertion into other apps.
+3. Choose a local engine and download its model, or configure Cloud with your API key.
+4. Press **Option + Space** to dictate, or switch to hybrid Push-to-Talk to tap for hands-free toggle or hold and release to send.
 
 Official install/build scripts target Apple Silicon and macOS 14 or newer. Local models need an initial download; cloud features require an API key and provider usage charges may apply.
 
 ## Why WhisperKiller
 
 - **Zero subscriptions, local-first**: Runs on Apple Silicon via Core ML, MLX, or `whisper.cpp` with no monthly fee or $250 lifetime paywall.
-- **Focus-pinned streaming & selection replace (`v5.0+`)**: Dictate live into native, browser, or Electron editors with automatic pause on window switch, click-to-retarget mid-recording, Auto-Enter, and voice replacement of highlighted text.
-- **One unified macOS workspace (`v5.0+`)**: Switch cleanly between **History**, **Files**, **Meet**, **AI Chat**, and **Settings** (`⌘1`–`⌘5`) without juggling windows or interrupting active queues.
-- **Google Calendar & Meet import without meeting bots**: Connect Google OAuth to browse your calendar directly in the **Meet** tab, pull recordings straight from Drive (or via URL), diarize speakers, summarize, and query transcripts in AI Chat—no third-party bot joining calls.
-- **Offline Live Translator (`v5.0+`)**: Translates microphone or system audio locally via Canary on the Apple Neural Engine (or Cloud / Ollama) in a draggable, resizable overlay.
-- **Multi-engine recognition & Custom Vocabulary**: Parakeet Ultra / TDT v3, Cohere 2.0 Nano (`v5.0+`), Qwen3-ASR (MLX), `whisper.cpp`, plus OpenAI / Groq / Mistral / OpenRouter / custom OpenAI-compatible endpoints.
-- **On-device speaker diarization, word timestamps & TTS (`v5.0+`)**: Local Apple Silicon speaker separation, click-a-word audio playback in History, and local text-to-speech playback.
-- **True BYOK AI modes & AI Chat**: Raw, Dictation, Email, Code, Notes, and custom prompts via your own cloud key or local Ollama; searchable transcript history, audio/video batch queue with range trimming, and custom profanity dictionaries.
+- **Focus-pinned streaming, GPU rim glint & Classic `⌘V` (`v5.0–v5.2.1`)**: Dictate live into native, browser, or Electron editors with automatic pause on window switch, click-to-retarget, voice commands on selected text, and per-app Auto-Enter rules. A layered insertion shimmer and zero-CPU `QuartzCore` outer window bezel glint trace the target field cleanly, while `Classic ⌘V (Direct)` sits inside `Settings → Capture & Automation → Delivery & Overlay` without hiding any features.
+- **Built-in offline Markdown Viewer (`v5.2+`)**: Open `.md` and `.mdx` files from Finder, drag-and-drop, or the **Markdown** (`⌘5`) tab with tables, task lists, callout alerts, code copy buttons, frontmatter chips, outline, image lightbox, and live reload. Pressing `⌘C` on selected text with local images embeds optimized images into web-ready clipboard formats so posts and screenshots paste cleanly into Gmail, Notion, Docs, Slack, and Apple Notes.
+- **Google Calendar & Meet import without meeting bots**: Connect Google OAuth in the **Meet** tab to browse your calendar, watch automatically for new recordings with an unread badge, pull files from Drive or by URL, diarize speakers locally, summarize, and query transcripts in AI Chat—no third-party bot joining calls.
+- **Out-of-the-box offline Live Translator (`v5.1+`)**: Works immediately using native macOS on-device translation with no API keys or extra downloads, alongside offline Canary speech translation, Ollama, and Cloud providers. A steady two-line overlay shows translation on top and live original speech below for both microphone and system audio.
+- **Multi-engine recognition, vocabulary & cleanup**: Switch between Parakeet Ultra / TDT v3, Cohere 2.0 Nano, Qwen3-ASR, `whisper.cpp`, and OpenAI-compatible cloud endpoints. Tune accuracy with Custom Vocabulary, one-click Quick-Teach self-learning, and an opt-in Russian and English profanity cutter behind an `18+` blur toggle.
+- **On-device speaker diarization, word timestamps & AI modes**: Separate speakers locally on Apple Silicon, click any word in History to jump to that moment in audio or play it aloud locally, queue audio/video files with range trimming, and apply BYOK or Ollama AI modes.
 
 <p align="center">
-  <a href="assets/meet-calendar.webp"><img src="assets/meet-calendar.webp" alt="WhisperKiller standalone Meet Calendar tab for importing Google Meet recordings" width="820"></a>
+  <a href="assets/meet-calendar.webp"><img src="assets/meet-calendar.webp" alt="WhisperKiller Meet Calendar tab for importing Google Meet recordings" width="820"></a>
 </p>
 
 ## Engines
@@ -72,7 +71,7 @@ Official install/build scripts target Apple Silicon and macOS 14 or newer. Local
 | Qwen3-ASR MLX | Local transcription on Apple Silicon (0.6B fast / 1.7B quality) | App-managed Python/MLX runtime and model download |
 | Local Whisper (`whisper.cpp`) | Offline dictation and file transcription | `brew install whisper.cpp` plus downloaded Whisper model |
 | Cloud BYOK | OpenAI, Groq, Mistral, OpenRouter, or custom OpenAI-compatible APIs | Your API key (supports `audio/transcriptions` and `chat/completions`) |
-| Ollama & Canary ANE | Local AI refinement/summaries (Ollama) and offline speech translation (`Canary ANE` in `v5.0+`) | Local Ollama install / Core ML download |
+| Native macOS, Canary & Ollama | Built-in macOS live translation (`v5.1+`), offline Canary speech translation (`v5.0+`), and local AI refinement (Ollama) | macOS 14+ / Core ML download / local Ollama install |
 
 Parakeet integration uses [FluidAudio](https://github.com/FluidInference/FluidAudio) under Apache-2.0. The downloaded [Parakeet TDT v3 Core ML model](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml) is derived from NVIDIA Parakeet and licensed under CC BY 4.0.
 
@@ -86,7 +85,7 @@ The app exposes 17 selectable languages plus auto-detect: English, Russian, Span
 
 ## Build From Source (v4.1 Open-Source Tree)
 
-Building from this repository compiles the open-source **v4.1** tree. For **v5.0+** features, download the latest DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
+Building from this repository compiles the open-source **v4.1** tree. For **v5.0–v5.2.1** features, download the latest DMG from [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest).
 
 ```bash
 git clone https://github.com/iddictive/Whisper-Killer.git
@@ -126,8 +125,8 @@ release. See [the release contract](docs/releases.md) for validation and retries
 - macOS 14 or newer
 - Apple Silicon for the official install/build scripts
 - 8 GB RAM minimum; 16 GB or more for larger local models
-- Accessibility permission for global shortcuts and text insertion
 - Microphone permission for dictation
+- Accessibility permission (optional): needed only for global shortcuts and automatic text insertion into other apps; `v5.2.1` automatically clears stale ad-hoc Accessibility grants on reinstall or update
 
 ---
 
@@ -135,37 +134,36 @@ release. See [the release contract](docs/releases.md) for validation and retries
 
 ## Русский
 
-WhisperKiller — диктовка и транскрибация файлов из строки меню macOS. Нажмите **Option + Space**, чтобы превратить речь в текст, или добавьте аудио и видео в очередь транскрибации. Готовую расшифровку можно обработать, вставить в другое приложение и найти в истории.
+WhisperKiller — приложение в строке меню macOS для локальной диктовки, транскрибации файлов, импорта записей Google Meet, офлайн-перевода речи и просмотра Markdown. Нажмите **Option + Space**, чтобы превратить речь в текст, или добавьте аудио и видео в очередь транскрибации.
 
 > [!NOTE]
 > **Открытая ветка (`v4.1`) и релизы (`v5.0+`)**
 >
-> Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)**.
+> Исходный код в этом репозитории полностью открыт до **v4.1** — его можно изучить и собрать локально. Начиная с **v5.0** разработка перешла в приватный репозиторий, но **бесплатные `.dmg`-сборки и автообновления по-прежнему выходят здесь в [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest)** (актуальный релиз — **v5.2.1**).
 >
-> В **v5.0+** дополнительно вошли: единое окно с вкладками **История**, **Файлы**, **Meet**, **AI Chat** и **Настройки** (`⌘1`–`⌘5`), потоковая диктовка с контролем фокуса и заменой выделенного текста (**Streaming Dictation**), переписанный **Live Translator** (микрофон + системный звук + офлайн-перевод **Canary ANE** + **Silero VAD**), **Cohere 2.0 Nano**, пользовательский словарь (**Custom Vocabulary**), бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальным озвучиванием (**TTS**).
+> В **v5.0–v5.2.1** дополнительно вошли: единое окно со встроенным офлайн **Markdown Viewer** (`⌘5`) и копированием картинок по `⌘C` для веб-редакторов, потоковая диктовка (**Streaming Dictation**) с GPU-бликом рамки окна на `QuartzCore` и мягким шиммером вставки, режим **`Classic ⌘V`** в настройках вставки без скрытия функций, **Live Translator** на системном локальном переводчике macOS и офлайн **Canary**, **Cohere 2.0 Nano**, правила автоотправки по приложениям и сайтам, пользовательский словарь и самообучение, фильтр мата, бесплатная локальная диаризация спикеров на Apple Silicon и кликабельные таймкоды слов с локальной озвучкой.
 
 ### Установка
 
 1. Скачайте DMG из [Releases](https://github.com/iddictive/Whisper-Killer/releases/latest) и перенесите приложение в Applications.
-2. Пройдите первоначальную настройку и разрешите доступ к микрофону и Универсальному доступу.
+2. Пройдите первоначальную настройку и разрешите доступ к **Микрофону**. **Универсальный доступ (Accessibility)** теперь опционален: без него работают диктовка из приложения и строки меню, транскрибация файлов, импорт Meet, История, Markdown Viewer и копирование в буфер; включите его для глобальных шорткатов и автовставки в другие приложения.
 3. Выберите локальный движок и загрузите модель либо настройте Cloud с вашим ключом API.
-4. Начните диктовку горячей клавишей или перетащите запись в окно транскрибации файлов.
+4. Нажмите **Option + Space** (или настройте гибридный Push-to-Talk: короткое нажатие — запись без удержания, удержание — отправка по отпусканию) либо перетащите запись в окно транскрибации файлов.
 
 Официальные скрипты сборки и установки рассчитаны на Apple Silicon и macOS 14 или новее. Для локальных моделей нужна первоначальная загрузка. Облачная обработка использует ваш ключ API и может оплачиваться по тарифам провайдера.
 
 ### Возможности
 
-- **Ноль подписок и локальный приоритет**: Parakeet Ultra / TDT v3, Cohere 2.0 Nano (`v5.0+`), Qwen3-ASR (MLX) и `whisper.cpp` на Apple Silicon.
-- **Потоковая диктовка с контролем фокуса (`v5.0+`)**: текст печатается по мере речи и автоматически встаёт на паузу, если переключиться в другое окно.
-- **Google Calendar + импорт встреч Meet без ботов**: подключаете Google-аккаунт, видите встречи в календаре прямо в приложении, в один клик скачиваете запись из Google Drive и прогоняете расшифровку с диаризацией, саммари и AI-чатом.
-- **Офлайн Live Translator (`v5.0+`)**: перевод речи с микрофона или системного звука (Canary ANE / облако / Ollama) в плавающем оверлее с изменением размера.
-- **Локальная диаризация, таймкоды и TTS (`v5.0+`)**: бесплатное разделение спикеров, перемотка аудио кликом по слову в истории и локальная озвучка текста.
-- **BYOK AI-режимы и пресеты**: OpenAI, Groq, Mistral, OpenRouter, свой endpoint или локальная Ollama; режимы для диктовки, писем, кода, заметок и собственные промпты.
-- **Очередь аудио/видео с обрезкой диапазона** и поиск по всей истории транскрибаций.
+- **Ноль подписок и локальный приоритет**: Parakeet Ultra / TDT v3, Cohere 2.0 Nano, Qwen3-ASR и `whisper.cpp` на Apple Silicon.
+- **Потоковая диктовка, GPU-блик и Classic `⌘V` (`v5.0–v5.2.1`)**: текст печатается по мере речи в нативные, браузерные и Electron-редакторы, ставится на паузу при переключении окон и поддерживает голосовые команды по выделению. В настройках вставки доступен `Classic ⌘V (Direct)` без скрытия остальных разделов, правила **Auto-Enter** для приложений и сайтов, оптический шиммер и GPU-блик рамки окна без нагрузки на CPU.
+- **Встроенный офлайн Markdown Viewer (`v5.2+`)**: открывает `.md` и `.mdx` во вкладке **Markdown** (`⌘5`) с таблицами, списками задач, подсветкой кода, оглавлением и живым обновлением. Копирование выделения с локальными картинками по `⌘C` встраивает изображения прямо для вставки в Gmail, Notion, Docs, Slack и Apple Notes.
+- **Google Calendar + импорт встреч Meet без ботов**: подключаете Google-аккаунт, приложение само отслеживает новые записи с бейджем непрочитанных, скачивает их из Google Drive и запускает локальную диаризацию, саммари и AI-чат без сторонних ботов.
+- **Офлайн Live Translator из коробки (`v5.1+`)**: переводит речь с микрофона или системного звука через встроенный офлайн-переводчик macOS (а также Canary, Ollama или облако) в стабильной двухстрочной панели субтитров.
+- **Словарь, самообучение, фильтр мата и AI-режимы**: быстрое дообучение в один клик, опциональный фильтр ненормативной лексики (RU/EN и свои списки за блюром `18+`), кликабельные таймкоды с локальной озвучкой, очередь аудио/видео с обрезкой диапазона и BYOK-пресеты.
 
 ### Выбор движка
 
-**Whisper** работает локально через `whisper.cpp`. **Qwen3-ASR** использует управляемое приложением окружение Python/MLX на Apple Silicon. **Parakeet Ultra / TDT v3** работает локально через Core ML. **Cloud** по умолчанию использует OpenAI; можно выбрать OpenAI-совместимого провайдера, указать адрес API и ключ. Модели загружаются из каталога провайдера или задаются вручную. Для транскрибации провайдер должен поддерживать `audio/transcriptions`, для текста — `chat/completions`. Для локальной обработки результатов можно настроить Ollama.
+**Whisper** работает локально через `whisper.cpp`. **Qwen3-ASR** использует управляемое приложением окружение Python/MLX на Apple Silicon. **Parakeet Ultra / TDT v3** и **Cohere 2.0 Nano** работают локально через Core ML. **Cloud** по умолчанию использует OpenAI; можно выбрать OpenAI-совместимого провайдера, указать адрес API и ключ. Модели загружаются из каталога провайдера или задаются вручную. Для транскрибации провайдер должен поддерживать `audio/transcriptions`, для текста — `chat/completions`. Для локальной обработки результатов можно настроить Ollama.
 
 Требования и лицензии моделей приведены в разделе [Engines](#engines). В настройках доступны 17 языков и автоматическое определение.
 

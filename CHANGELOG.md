@@ -4,6 +4,32 @@ All notable updates to WhisperKiller — written for the people who use it every
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-29
+
+### Fixed
+- **Eliminated Window-Rim `RenderBox` Crash & Fixed Bezel Alignment**: Rebuilt the outer window border glint onto pure GPU `QuartzCore` (`CAShapeLayer` + `CAGradientLayer`) instead of a full-screen async SwiftUI `Canvas` with offscreen blur passes—preventing macOS `RB::SurfacePool` heap corruption crashes, dropping per-frame CPU overhead to zero, overriding `constrainFrameRect` so maximized windows never shift the glint down behind the menu bar, and locking geometry to WindowServer's exact `kCGWindowBounds` while ignoring off-screen Stage Manager strips.
+- **More Reliable Auto-Enter in Non-Empty & Web/Electron Chat Inputs**: Clamped out-of-range `AXSelectedTextRange` offsets instead of aborting paste and Auto-Enter, confirmed edits on upward box expansion, leftward line wrap, caret-range advance, and reformatted paste growth, and added stale-`AXValue` web/Electron composer fallback across both direct `insert()` and `finishStreaming()`.
+- **Clean Accessibility Reinstall Flow**: Both `GitHubUpdater` and local install scripts now detect ad-hoc `cdhash` changes and automatically clear dead Accessibility TCC entries before relaunch so re-enabling works on the first try, while preserving grants untouched whenever a stable signing certificate is present.
+
+---
+
+## [5.2] - 2026-12-27
+
+### Added
+- **Built-in Markdown Viewer with Web-Ready `⌘C` Copy**: Open `.md`, `.markdown`, `.mkd`, `.mdown`, and `.mdx` files from Finder, drag-and-drop, or the new **Markdown** (`⌘5`) tab with offline GitHub-flavored rendering (tables, task lists, callout alerts, code copy buttons, frontmatter chips, collapsible outline, image lightbox, and live file reload). Selecting text with local images and pressing `⌘C` (or `⌘⇧C` for the full document) embeds optimized images across HTML, WebArchive, RTFD, and RTF so formatting and screenshots paste cleanly into web editors, Gmail, Notion, Docs, Slack, and Apple Notes. Set WhisperKiller as your default `.md` viewer in one click.
+
+### Improved
+- **Layered Optical Insertion Shimmer & Prismatic Window Glint**: Rebuilt the text-insertion highlight with a soft chromatic veil, angled specular caustic ribbon, feathered four-edge masks that eliminate hard window-edge clipping at every animation frame, and a matching prismatic bezel glint.
+- **Streamlined Delivery Settings (`Classic ⌘V` Without Hiding Features)**: Removed the duplicate global Work Mode switcher from the sidebar and App tab so `Classic ⌘V (Direct)` now lives right inside `Settings → Capture & Automation → Delivery & Overlay` alongside Streaming, Single Block, and Auto-Enter—without hiding Meet, AI Chat, AI Modes, Learning, Profanity Cutter, or Live Translator.
+- **Clearer Push to Talk Guidance**: Updated Push to Talk copy to explain its hybrid behavior (short tap for hands-free toggle, hold and release to send).
+
+### Fixed
+- **More Reliable Smart Auto-Enter in Web & Electron Inputs**: Added the non-settable web/Electron composer fallback to direct `insert()` delivery so Auto-Enter no longer skips pressing Return when a rich editor leaves `AXValue` unchanged after paste or typing.
+- **History Cards & Meet Header Polish**: Aligned History cards, search bar, and stats header onto the standard `SW.card` surface instead of dark sunken panels, and removed the redundant secondary Meet Calendar header and orphaned trash icon inside the main tabbed window.
+- **No More Duplicate WhisperKiller Entries in Finder**: Dev builds no longer register duplicate `Open With` / `Services` handlers, release deploys no longer leave unpacked `dist/WhisperKiller.app` copies on disk, and local installs automatically prune stale LaunchServices entries and refresh Finder Services.
+
+---
+
 ## [5.1] - 2026-12-22
 
 ### Improved
